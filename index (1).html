@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kemet Studio — Pena de Maat</title>
+
+    <!-- Ícone da aba: Pena de Maat -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231E4E79'/%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='none' stroke='%23C59B27' stroke-width='2.5'/%3E%3Cpath d='M34 10c7 0 11 6 10 15-1 8-6 16-11 21l-1 8h-4l1-9c-5-3-7-10-5-18 2-9 6-17 10-17z' fill='%23E5B94C'/%3E%3Cpath d='M33 13c-2 11-3 22-3 33' stroke='%231E4E79' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Plus Jakarta Sans, Cinzel e Noto Sans Egyptian Hieroglyphs -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Egyptian+Hieroglyphs&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* ==================== DESIGN TOKENS: MODO CLARO & ESCURO ==================== */
+        :root {
+            --bg-main: #F8F5EE;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #EFEAE0;
+            --bg-elevated: #FFFFFF;
+            --lapis: #1E4E79;
+            --lapis-hover: #163B5C;
+            --lapis-soft: rgba(30, 78, 121, 0.10);
+            --gold: #C59B27;
+            --gold-soft: rgba(197, 155, 39, 0.14);
+            --text-main: #1F242B;
+            --text-muted: #5A6472;
+            --border-color: #E4DCCB;
+            --success: #15803D;
+            --success-bg: rgba(21, 128, 61, 0.12);
+            --danger: #BE123C;
+            --danger-bg: rgba(190, 18, 60, 0.12);
+            --shadow-sm: 0 2px 8px rgba(31, 36, 43, 0.06);
+            --shadow-lg: 0 18px 40px rgba(31, 36, 43, 0.14);
+        }
+
+        [data-theme="dark"] {
+            --bg-main: #11151C;
+            --bg-card: #1A212E;
+            --bg-subtle: #232C3D;
+            --bg-elevated: #202938;
+            --lapis: #4DA3FF;
+            --lapis-hover: #74B7FF;
+            --lapis-soft: rgba(77, 163, 255, 0.14);
+            --gold: #E5B94C;
+            --gold-soft: rgba(229, 185, 76, 0.16);
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border-color: #2D384D;
+            --success: #4ADE80;
+            --success-bg: rgba(74, 222, 128, 0.14);
+            --danger: #FB7185;
+            --danger-bg: rgba(251, 113, 133, 0.14);
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .font-display {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+
+        .hiero {
+            font-family: 'Noto Sans Egyptian Hieroglyphs', 'Segoe UI Historic', 'Apple Symbols', serif;
+            font-weight: 400;
+            line-height: 1.25;
+        }
+
+        /* Utilitários ligados às variáveis de tema */
+        .theme-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+        }
+
+        .theme-subtle {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-input {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .theme-input:focus {
+            outline: none;
+            border-color: var(--lapis);
+            box-shadow: 0 0 0 3px var(--lapis-soft);
+        }
+
+        .theme-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .text-lapis { color: var(--lapis); }
+        .text-gold { color: var(--gold); }
+        .text-muted { color: var(--text-muted); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1E4E79, #2563EB);
+            color: #FFFFFF;
+            transition: filter 0.15s ease, transform 0.1s ease;
+        }
+        .btn-primary:hover { filter: brightness(1.08); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        [data-theme="dark"] .btn-primary {
+            background: linear-gradient(135deg, #2563EB, #4DA3FF);
+            color: #0B1120;
+        }
+
+        .inspectable-glyph {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 2px 6px;
+            transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .inspectable-glyph:hover {
+            background-color: var(--gold-soft);
+            color: var(--gold);
+            transform: scale(1.1);
+        }
+
+        /* Cartucho Real no Construtor */
+        .cartouche-frame {
+            border: 4px solid var(--gold) !important;
+            border-radius: 9999px !important;
+            padding: 18px 32px !important;
+            position: relative;
+            background-color: var(--bg-card) !important;
+            box-shadow: inset 0 0 0 3px var(--bg-subtle), 0 8px 24px rgba(197, 155, 39, 0.2) !important;
+        }
+
+        .cartouche-vertical {
+            flex-direction: column !important;
+            min-height: 220px !important;
+            width: fit-content;
+            margin: 0 auto;
+            padding: 28px 22px !important;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes nemesFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @keyframes nemesQuill {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-14deg); }
+        }
+
+        .animate-pop { animation: popIn 0.2s ease-out; }
+        .nemes-float { animation: nemesFloat 3.2s ease-in-out infinite; }
+        .nemes-quill-anim { transform-origin: 76px 76px; animation: nemesQuill 0.55s ease-in-out infinite; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-main); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== TELA DE BOAS-VINDAS ==================== -->
+    <div id="welcomeScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style="background-color: var(--bg-main);">
+        <!-- Botão de Modo Claro/Escuro no canto da tela inicial -->
+        <button id="welcomeThemeBtn" type="button" aria-label="Alternar modo claro e escuro"
+            class="fixed top-4 right-4 z-50 px-3.5 py-2 rounded-xl theme-card text-sm font-bold flex items-center gap-2 hover:scale-105 cursor-pointer">
+            <span class="theme-icon">🌙</span>
+            <span class="theme-label hidden sm:inline">Modo Escuro</span>
+        </button>
+
+        <div class="w-full max-w-md theme-card rounded-3xl p-7 text-center animate-pop my-auto" style="box-shadow: var(--shadow-lg);">
+            <div class="mx-auto w-24 h-24 rounded-3xl flex items-center justify-center shadow-lg mb-4"
+                 style="background: linear-gradient(135deg, #1E4E79, #153655); border: 3px solid var(--gold);">
+                <span class="hiero text-6xl select-none" style="color: #FDE68A;">𓆄</span>
+            </div>
+
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2"
+                  style="background-color: var(--lapis-soft); color: var(--lapis);">
+                Casa da Vida • Per-Ankh
+            </span>
+
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Kemet Studio</h1>
+            <p class="text-sm font-bold text-gold mb-2">Pena de Maat</p>
+            <p class="text-xs text-muted leading-relaxed mb-5">
+                Aprenda hieróglifos egípcios com explicações antes de cada quiz, mais de 120 símbolos únicos, conjugador de verbos e a ajuda bem-humorada do <strong>Nemes</strong>.
+            </p>
+
+            <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl theme-subtle mb-5">
+                <div>
+                    <div id="welcomeLessons" class="text-base font-extrabold text-lapis">0 / 100</div>
+                    <div class="text-[11px] font-semibold text-muted">Lições</div>
+                </div>
+                <div>
+                    <div id="welcomeXp" class="text-base font-extrabold text-gold">0 XP</div>
+                    <div class="text-[11px] font-semibold text-muted">Experiência</div>
+                </div>
+                <div>
+                    <div id="welcomeStreak" class="text-base font-extrabold" style="color: var(--success);">1 dia</div>
+                    <div class="text-[11px] font-semibold text-muted">Ofensiva</div>
+                </div>
+            </div>
+
+            <div class="text-left mb-4">
+                <label for="scribeNameInput" class="block text-xs font-bold text-muted mb-1.5">
+                    Nome do(a) Escriba:
+                </label>
+                <input id="scribeNameInput" type="text" placeholder="Seu nome" autocomplete="off"
+                    class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm font-medium">
+            </div>
+
+            <button id="welcomeStartBtn" type="button"
+                class="w-full py-3.5 px-5 rounded-xl btn-primary font-extrabold text-sm shadow-md cursor-pointer">
+                Iniciar Jornada →
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== CABEÇALHO PRINCIPAL ==================== -->
+    <header class="sticky top-0 z-30 border-b" style="background-color: var(--bg-card); border-color: var(--border-color); box-shadow: var(--shadow-sm);">
+        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Brand + Perfil editável -->
+            <button id="brandProfileBtn" type="button" title="Clique para editar seu nome ou voltar à tela inicial"
+                class="flex items-center gap-2.5 text-left cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-105 transition"
+                     style="background: linear-gradient(135deg, #1E4E79, #153655); border: 2px solid var(--gold);">
+                    <span class="hiero text-2xl" style="color: #FDE68A;">𓆄</span>
+                </div>
+                <div>
+                    <div class="font-display text-sm sm:text-base font-extrabold leading-tight">Kemet Studio — Pena de Maat</div>
+                    <div id="headerSubtitle" class="text-[11px] font-bold text-gold">Escriba • Clique para editar</div>
+                </div>
+            </button>
+
+            <!-- Abas de Navegação -->
+            <nav id="mainNav" class="flex items-center gap-1 p-1 rounded-xl theme-subtle overflow-x-auto max-w-full">
+                <button type="button" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition" data-tab="trilha">🎯 Trilha (100 Lições)</button>
+                <button type="button" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition" data-tab="construtor">𓏞 Construtor</button>
+                <button type="button" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition" data-tab="verbos">⚡ Verbos &amp; Tempos</button>
+                <button type="button" class="nav-btn px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition" data-tab="biblioteca">📚 Biblioteca</button>
+            </nav>
+
+            <!-- Controles da Direita: Ofensiva, XP, Vidas, Modo Livre, Tema -->
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl theme-subtle text-xs font-extrabold" title="Ofensiva diária">
+                    🔥 <span id="hudStreak">1</span>d
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold"
+                      style="background-color: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-color);" title="Experiência">
+                    ⭐ <span id="hudXp">0</span> XP
+                </span>
+                <button id="hudHeartsBtn" type="button" title="Clique para recarregar vidas"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition hover:scale-105"
+                    style="background-color: var(--danger-bg); color: var(--danger); border: 1px solid var(--border-color);">
+                    ❤️ <span id="hudHearts">4</span>
+                </button>
+                <button id="headerFreeModeBtn" type="button" title="Modo Livre"
+                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl theme-subtle text-xs font-extrabold cursor-pointer transition hover:scale-105">
+                    🔒 Modo Livre
+                </button>
+                <button id="headerThemeBtn" type="button" title="Alternar Modo Claro / Escuro"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-xl theme-subtle text-base cursor-pointer transition hover:scale-105">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-6 pb-28">
+
+        <!-- ABA 1: TRILHA (100 LIÇÕES) -->
+        <section id="tab-trilha" class="tab-panel block">
+            <div class="max-w-4xl mx-auto space-y-5">
+                <!-- Card de Progresso Geral -->
+                <div class="theme-card rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <h2 class="text-sm font-extrabold">Progresso Geral da Jornada</h2>
+                            <span id="overallProgressText" class="text-xs font-extrabold text-lapis">0 / 100 lições (0%)</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full theme-subtle overflow-hidden">
+                            <div id="overallProgressBar" class="h-full rounded-full transition-all duration-300"
+                                 style="width: 0%; background: linear-gradient(90deg, var(--lapis), var(--gold));"></div>
+                        </div>
+                        <p class="text-xs text-muted mt-2">
+                            Cada lição abre primeiro uma <strong>tela de preparação</strong> com explicação e símbolos-chave clicáveis antes do quiz de 8 questões.
+                        </p>
+                    </div>
+                    <button id="trilhaFreeModeBtn" type="button"
+                        class="px-3.5 py-2.5 rounded-xl theme-subtle text-xs font-extrabold cursor-pointer shrink-0 transition hover:scale-[1.02]">
+                        🔒 Modo Livre (0/100)
+                    </button>
+                </div>
+
+                <!-- Container das 10 Unidades -->
+                <div id="unitsContainer" class="space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- ABA 2: CONSTRUTOR DE HIERÓGLIFOS -->
+        <section id="tab-construtor" class="tab-panel hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Catálogo à esquerda -->
+                <div class="lg:col-span-5 theme-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-extrabold">Catálogo de Símbolos</h2>
+                        <span id="builderCount" class="text-xs font-bold text-gold">0 símbolos</span>
+                    </div>
+                    <div class="space-y-2 mb-3">
+                        <input id="builderSearch" type="text" placeholder="Buscar por som, significado ou Gardiner..."
+                            class="w-full px-3 py-2 rounded-xl theme-input text-xs">
+                        <select id="builderCatFilter" class="w-full px-3 py-2 rounded-xl theme-input text-xs font-semibold"></select>
+                    </div>
+                    <div id="builderCatalogGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-[460px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Bancada à direita -->
+                <div class="lg:col-span-7 theme-card rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold">Bancada de Composição &amp; Cartucho Real</h2>
+                            <p class="text-xs text-muted">Clique nos símbolos à esquerda para montar palavras ou seu nome em hieróglifos.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button id="cartoucheBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                                style="background-color: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-color);">Cartucho: OFF</button>
+                            <button id="orientBtn" type="button" class="px-3 py-1.5 rounded-lg theme-subtle text-xs font-bold cursor-pointer">Direção: Horizontal</button>
+                            <button id="builderSpaceBtn" type="button" class="px-3 py-1.5 rounded-lg theme-subtle text-xs font-bold cursor-pointer">+ Espaço</button>
+                            <button id="builderUndoBtn" type="button" class="px-3 py-1.5 rounded-lg theme-subtle text-xs font-bold cursor-pointer">⌫ Desfazer</button>
+                            <button id="builderClearBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer"
+                                style="background-color: var(--danger-bg); color: var(--danger);">Limpar</button>
+                        </div>
+                    </div>
+
+                    <!-- Palco de Papiro -->
+                    <div class="p-4 rounded-2xl theme-subtle flex items-center justify-center min-h-[150px] overflow-x-auto">
+                        <div id="builderStageOuter" class="flex flex-wrap items-center justify-center gap-2 min-h-[90px] w-full transition-all">
+                            <span class="text-xs text-muted">Selecione símbolos à esquerda para começar a escrever...</span>
+                        </div>
+                    </div>
+
+                    <!-- Saídas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl theme-subtle">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Transliteração ao Vivo</div>
+                            <div id="builderTranslit" class="text-sm font-extrabold text-gold mt-1">—</div>
+                        </div>
+                        <div class="p-3 rounded-xl theme-subtle">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Códigos de Gardiner</div>
+                            <div id="builderGardiner" class="text-sm font-bold mt-1">—</div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl" style="background-color: var(--lapis-soft); border: 1px solid var(--border-color);">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-lapis">Leitura / Expressão Reconhecida</div>
+                        <div id="builderMeaning" class="text-sm font-extrabold mt-1">Monte sua expressão hieroglífica acima.</div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button id="builderCopyBtn" type="button" class="px-4 py-2.5 rounded-xl btn-primary text-xs font-bold cursor-pointer">📋 Copiar Unicode</button>
+                        <button id="builderRandomBtn" type="button" class="px-4 py-2.5 rounded-xl theme-subtle text-xs font-bold cursor-pointer">✨ Carregar Exemplo Real</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 3: VERBOS & TEMPOS -->
+        <section id="tab-verbos" class="tab-panel hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-4 theme-card rounded-2xl p-4">
+                    <h2 class="text-sm font-extrabold mb-2">20 Verbos Essenciais do Egípcio Médio</h2>
+                    <input id="verbSearch" type="text" placeholder="Buscar verbo (ouvir, viver, amar...)"
+                        class="w-full px-3 py-2 rounded-xl theme-input text-xs mb-3">
+                    <div id="verbList" class="space-y-1.5 max-h-[520px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-8 theme-card rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div id="verbHeroGlyph" class="hiero text-4xl px-3.5 py-2 rounded-2xl theme-subtle text-lapis">𓄔𓅓</div>
+                            <div>
+                                <h2 id="verbHeroTitle" class="text-lg font-extrabold">Ouvir / Escutar (sḏm)</h2>
+                                <span id="verbHeroClass" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold mt-0.5"
+                                      style="background-color: var(--lapis-soft); color: var(--lapis);">Verbo Forte</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-xs font-bold text-muted mb-2">Selecione o Pronome Sufixo (Sujeito):</div>
+                        <div id="pronounBar" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <div id="tensesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABA 4: BIBLIOTECA (120+ SÍMBOLOS & 40+ EXPRESSÕES) -->
+        <section id="tab-biblioteca" class="tab-panel hidden">
+            <div class="theme-card rounded-2xl p-5 space-y-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold">Biblioteca Completa de Hieróglifos &amp; Expressões</h2>
+                        <p class="text-xs text-muted">Pesquise por som, transliteração, significado ou código de Gardiner. Clique em qualquer item para abrir a ficha detalhada.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="libModeGlyphs" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer btn-primary">Símbolos (128)</button>
+                        <button id="libModeCompounds" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer theme-subtle">Expressões &amp; Cartuchos (42)</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <input id="dictSearch" type="text" placeholder="Ex: G1, maat, água, coruja, nfr, Tutancâmon..."
+                        class="md:col-span-2 px-3.5 py-2.5 rounded-xl theme-input text-sm">
+                    <select id="dictCatFilter" class="px-3.5 py-2.5 rounded-xl theme-input text-sm font-semibold"></select>
+                </div>
+
+                <div id="dictGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== OVERLAY DA LIÇÃO (BRIEFING + QUIZ) ==================== -->
+    <div id="lessonOverlay" class="fixed inset-0 z-40 hidden overflow-y-auto p-3 sm:p-6" style="background-color: var(--bg-main);">
+        <div class="max-w-2xl mx-auto theme-card rounded-3xl overflow-hidden my-2 animate-pop" style="box-shadow: var(--shadow-lg);">
+            <!-- Topo -->
+            <div class="px-5 py-3.5 theme-subtle border-b flex items-center gap-3" style="border-color: var(--border-color);">
+                <button id="closeLessonBtn" type="button" class="w-9 h-9 rounded-xl theme-card font-extrabold cursor-pointer shrink-0 hover:scale-105" title="Voltar à Trilha">✕</button>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-xs font-extrabold mb-1 gap-2">
+                        <span id="lessonModalTitle" class="truncate">Lição</span>
+                        <span id="lessonMasteryCounter" class="text-lapis shrink-0">Preparação</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                        <div id="lessonProgressFill" class="h-full rounded-full transition-all duration-300"
+                             style="width: 0%; background: linear-gradient(90deg, var(--lapis), var(--gold));"></div>
+                    </div>
+                </div>
+                <div class="text-xs font-extrabold shrink-0" style="color: var(--danger);">❤️ <span id="modalHearts">4</span></div>
+            </div>
+
+            <!-- Corpo dinâmico (Briefing, Quiz ou Celebração) -->
+            <div id="lessonModalBody" class="p-5 sm:p-6"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL DE FICHA DETALHADA ==================== -->
+    <div id="inspectOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+        <div class="w-full max-w-md theme-card rounded-3xl overflow-hidden animate-pop my-auto" style="box-shadow: var(--shadow-lg);">
+            <div class="p-5 theme-subtle border-b flex items-center justify-between gap-4" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-4 min-w-0">
+                    <div id="inspectGlyph" class="hiero w-20 h-20 rounded-2xl theme-card flex items-center justify-center text-5xl text-lapis shrink-0">𓆄</div>
+                    <div class="min-w-0">
+                        <span id="inspectGardiner" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold mb-1"
+                              style="background-color: var(--lapis-soft); color: var(--lapis);">Gardiner H6</span>
+                        <h3 id="inspectMeaning" class="text-base font-extrabold leading-tight">Verdade / Maat</h3>
+                        <span id="inspectCategory" class="text-xs font-bold text-gold">Triliteral</span>
+                    </div>
+                </div>
+                <button id="closeInspectBtn" type="button" class="w-8 h-8 rounded-lg theme-card font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="inspectBody" class="p-5 space-y-3 text-sm"></div>
+            <div class="px-5 py-3 theme-subtle border-t flex justify-end gap-2" style="border-color: var(--border-color);">
+                <button id="closeInspectFooterBtn" type="button" class="px-4 py-2 rounded-xl theme-card text-xs font-bold cursor-pointer">Fechar</button>
+                <button id="inspectInsertBtn" type="button" class="px-4 py-2 rounded-xl btn-primary text-xs font-bold cursor-pointer">+ Usar no Construtor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ASSISTENTE INTERATIVO NEMES ==================== -->
+    <div id="nemesChatPanel" class="fixed bottom-24 right-4 sm:right-6 z-50 hidden flex-col w-[min(390px,calc(100vw-24px))] max-h-[min(560px,calc(100vh-120px))] theme-card rounded-3xl overflow-hidden animate-pop" style="box-shadow: var(--shadow-lg);">
+        <!-- Cabeçalho Nemes -->
+        <div class="px-4 py-3 text-white flex items-center justify-between gap-2" style="background: linear-gradient(135deg, #1E4E79, #153655);">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div id="nemesHeaderAvatar" class="w-12 h-12 rounded-2xl bg-white/15 border border-amber-300/70 flex items-center justify-center shrink-0 overflow-hidden"></div>
+                <div class="min-w-0">
+                    <div class="text-sm font-extrabold leading-tight">Nemes • Tutor Real</div>
+                    <div id="nemesStatusLabel" class="text-[11px] text-blue-100 truncate">Didático &amp; bem-humorado • Modo Offline</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button id="nemesSettingsBtn" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm cursor-pointer" title="Configurar chave da API Gemini (opcional)">⚙️</button>
+                <button id="nemesCloseBtn" type="button" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-sm font-bold cursor-pointer" title="Fechar">✕</button>
+            </div>
+        </div>
+
+        <!-- Gaveta de configuração da chave Gemini (backup local opcional) -->
+        <div id="nemesSettingsBar" class="hidden p-3 theme-subtle border-b text-xs space-y-2" style="border-color: var(--border-color);">
+            <div class="font-extrabold">🔑 Chave Gemini Local (Backup Opcional)</div>
+            <p class="text-muted leading-snug">No site do Netlify, a IA já funciona automaticamente para todos. Use este campo apenas se quiser testar offline no PC ou usar uma chave reserva (salva <strong>só no seu navegador</strong>).</p>
+            <div class="flex gap-1.5">
+                <input id="nemesApiKeyInput" type="password" placeholder="AIza... ou AQ...." class="flex-1 px-2.5 py-1.5 rounded-lg theme-input text-xs">
+                <button id="nemesSaveKeyBtn" type="button" class="px-3 py-1.5 rounded-lg btn-primary font-bold cursor-pointer">Salvar</button>
+            </div>
+        </div>
+
+        <!-- Mensagens -->
+        <div id="nemesMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3" style="background-color: var(--bg-main);"></div>
+
+        <!-- Chips rápidos -->
+        <div id="nemesChips" class="px-3 py-2 border-t flex flex-wrap gap-1.5" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <button type="button" data-chip="explicar_licao" class="nemes-chip px-2.5 py-1 rounded-full theme-subtle text-[11px] font-bold cursor-pointer hover:scale-[1.03] transition">📖 Explicar lição atual</button>
+            <button type="button" data-chip="curiosidade" class="nemes-chip px-2.5 py-1 rounded-full theme-subtle text-[11px] font-bold cursor-pointer hover:scale-[1.03] transition">🎭 Curiosidade pra palestra</button>
+            <button type="button" data-chip="como_ler" class="nemes-chip px-2.5 py-1 rounded-full theme-subtle text-[11px] font-bold cursor-pointer hover:scale-[1.03] transition">🔤 Como ler hieróglifos?</button>
+            <button type="button" data-chip="modo_livre" class="nemes-chip px-2.5 py-1 rounded-full theme-subtle text-[11px] font-bold cursor-pointer hover:scale-[1.03] transition">🔒 Sobre o Modo Livre</button>
+        </div>
+
+        <!-- Input -->
+        <div class="p-2.5 border-t flex items-center gap-2" style="background-color: var(--bg-card); border-color: var(--border-color);">
+            <input id="nemesInput" type="text" placeholder="Pergunte ao Nemes..."
+                class="flex-1 px-3 py-2 rounded-xl theme-input text-xs">
+            <button id="nemesSendBtn" type="button" class="px-3.5 py-2 rounded-xl btn-primary text-xs font-bold cursor-pointer">Enviar</button>
+        </div>
+    </div>
+
+    <!-- Botão Flutuante do Nemes -->
+    <div class="fixed bottom-4 right-4 sm:right-6 z-40 flex flex-col items-end gap-2">
+        <button id="nemesFabBadge" type="button"
+            class="px-3 py-1 rounded-full theme-card text-xs font-extrabold shadow-md cursor-pointer hover:scale-105 transition"
+            style="border: 2px solid var(--gold);">
+            💬 Dúvidas? Fale com o Nemes!
+        </button>
+        <button id="nemesFabBtn" type="button" title="Abrir Assistente Nemes"
+            class="nemes-float w-[70px] h-[70px] rounded-full shadow-xl flex items-center justify-center p-1 hover:scale-110 transition cursor-pointer"
+            style="background: linear-gradient(135deg, #1E4E79, #153655); border: 3px solid var(--gold);">
+        </button>
+    </div>
+
+    <!-- Container de Toasts -->
+    <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ==================== UTILITÁRIOS SEGUROS ====================
+        function esc(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+            }
+            return a;
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastContainer');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg max-w-xs animate-pop pointer-events-auto';
+            el.style.backgroundColor = '#1E293B';
+            el.style.color = '#FFFFFF';
+            el.style.border = '1px solid var(--gold)';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function safeGetStorage(key, fallback) {
+            try {
+                const v = localStorage.getItem(key);
+                return v !== null ? v : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeSetStorage(key, val) {
+            try {
+                localStorage.setItem(key, val);
+            } catch (e) { /* Ignora em modo privado restrito */ }
+        }
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Hieróglifos copiados: ' + text);
+            } catch (e) {
+                showToast('Não foi possível copiar automaticamente.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        // ==================== 1. BIBLIOTECA EXPANDIDA (128 HIERÓGLIFOS ÚNICOS) ====================
+        // [glyph, gardiner, sound, meaning, depiction, category, note]
+        const RAW_GLYPHS = [
+            // --- 24 UNILITERAIS ---
+            ['𓄿','G1','ꜣ (a)','som "a" suave (aleph)','Abutre-egípcio','Uniliterais','Primeira consoante do alfabeto egípcio; pronunciada por convenção como "a".'],
+            ['𓇋','M17','ỉ (i)','som "i / y"','Junco florido','Uniliterais','Representa o som "i" e inicia palavras como Inpu (Anúbis).'],
+            ['𓂝','D36','ꜥ (a)','som "a" aberto (ayin) / braço','Braço estendido','Uniliterais','Consoante gutural "a"; com traço vertical significa "braço".'],
+            ['𓅱','G43','w (u)','som "w / u" / plural','Filhote de codorna','Uniliterais','Vale "u" e marca o plural masculino no final dos substantivos.'],
+            ['𓃀','D58','b','som "b"','Perna e pé humanos','Uniliterais','Letra "b" do alfabeto egípcio, como em "barco".'],
+            ['𓊪','Q3','p','som "p"','Banquinho de junco','Uniliterais','Letra "p", presente em Ptah (𓊪𓏏𓎛) e pt (céu).'],
+            ['𓆑','I9','f','som "f" / ele, dele','Víbora-de-chifres','Uniliterais','Letra "f" e pronome sufixo masculino "ele / dele".'],
+            ['𓅓','G17','m','som "m" / em, como','Coruja','Uniliterais','Letra "m"; sozinha é a preposição "em / dentro de / como".'],
+            ['𓈖','N35','n','som "n" / para, de, passado','Onda de água','Uniliterais','Letra "n"; é a preposição "para/de" e marca o passado nos verbos.'],
+            ['𓂋','D21','r','som "r" / para, boca','Boca humana','Uniliterais','Letra "r"; sozinha significa "para / em direção a" e marca o futuro.'],
+            ['𓉔','O4','h','som "h" suave','Abrigo de junco','Uniliterais','Primeiro dos 4 sons de H: aspirado suave como em "house".'],
+            ['𓎛','V28','ḥ','som "h" enfático','Pavio torcido','Uniliterais','Segundo som de H: forte e profundo, presente em ḥnqt (cerveja).'],
+            ['𓐍','Aa1','ḫ (kh)','som "kh" gutural','Peneira ou placenta','Uniliterais','Terceiro som de H: gutural como o "ch" de Bach; presente em ꜥnḫ (vida).'],
+            ['𓄡','F32','ẖ (ch)','som "ch" suave','Barriga de animal','Uniliterais','Quarto som de H: suave como o "ch" do alemão "ich".'],
+            ['𓊃','O34','z / s','som "z / s"','Ferrolho de porta','Uniliterais','No Egípcio Médio fundiu-se com o som "s" (equivalente a 𓋴).'],
+            ['𓋴','S29','s','som "s" / ela, dela','Pano dobrado','Uniliterais','Letra "s" e pronome sufixo feminino "ela / dela".'],
+            ['𓈙','N37','š (sh)','som "sh / ch"','Tanque ou lago','Uniliterais','Tem som de "ch" em "chuva", presente em šm (caminhar).'],
+            ['𓈎','N29','q','som "q" (k profundo)','Encosta de colina','Uniliterais','Consoante "q" articulada no fundo da garganta.'],
+            ['𓎡','V31','k','som "k" / você (m.)','Cesto com alça','Uniliterais','Letra "k" e pronome sufixo "você / teu" (masculino).'],
+            ['𓎼','W11','g','som "g"','Suporte de jarro','Uniliterais','Letra "g" dura, como em "gato".'],
+            ['𓏏','X1','t','som "t" / feminino','Pão semicircular','Uniliterais','Letra "t"; no fim de nomes e adjetivos marca o gênero feminino.'],
+            ['𓍿','V13','ṯ (tch)','som "tch" / você (f.)','Corda de peia','Uniliterais','Som "tch"; como sufixo significa "você / tua" (feminino).'],
+            ['𓂧','D46','d','som "d"','Mão humana','Uniliterais','Letra "d", presente no verbo ḏd (dizer).'],
+            ['𓆓','I10','ḏ (dj)','som "dj" / dizer','Cobra em repouso','Uniliterais','Som "dj"; escreve ḏd (dizer) e ḏt (eternidade).'],
+
+            // --- 30 BILITERAIS ---
+            ['𓉐','O1','pr','casa / sair','Planta baixa de casa','Biliterais','Com traço (𓉐𓏤) significa "casa"; com pernas (𓉐𓂋𓂻) é o verbo "sair".'],
+            ['𓅨','G36','wr','grande / chefe','Andorinha','Biliterais','Significa "grande" ou "importante" em títulos oficiais.'],
+            ['𓇓','M23','sw / nsw','rei / realeza','Junco do Alto Egito','Biliterais','Abreviação sagrada de "Rei" (nsw), símbolo do Alto Egito.'],
+            ['𓆤','L2','bỉt','abelha / Baixo Egito','Abelha','Biliterais','Simboliza o Baixo Egito (Delta) no título nsw-bỉty.'],
+            ['𓄣','F34','ỉb','coração / mente','Coração humano','Biliterais','Para os egípcios, o coração era a sede da mente, memória e caráter.'],
+            ['𓈘','N36','mr','canal / supervisor','Canal de água','Biliterais','Biliteral "mr", usado em palavras ligadas a canais e ao título imy-r.'],
+            ['𓎟','V30','nb','senhor / todo','Cesto trançado','Biliterais','Antes de um nome = "Senhor"; depois de um nome = "todo / cada".'],
+            ['𓇿','N17','tꜣ','terra / país','Faixa de terra plana','Biliterais','Repetido duas vezes (𓇿𓇿) significa "As Duas Terras" (Egito).'],
+            ['𓈗','N35A','mw','água / líquido','Três ondas de água','Biliterais','Escreve "água" (mw) e determina rios e líquidos.'],
+            ['𓁹','D4','ỉr','fazer / olho','Olho humano','Biliterais','Escreve o verbo jrj (fazer) e compõe o nome de Osíris.'],
+            ['𓂓','D28','kꜣ','Ka (espírito vital)','Dois braços erguidos','Biliterais','A força vital que recebe as oferendas funerárias.'],
+            ['𓅡','G29','bꜣ','Ba (alma móvel)','Cegonha-jabiru','Biliterais','A personalidade espiritual capaz de viajar entre mundos.'],
+            ['𓅭','G39','zꜣ / sꜣ','filho / filha','Pato-arrabio','Biliterais','Significa "filho" (sꜣ); com 𓏏 forma "filha" (sꜣt).'],
+            ['𓌢','T22','sn','irmão / irmã','Ponta de flecha','Biliterais','Base de sn (irmão) e snt (irmã).'],
+            ['𓃹','E34','wn','existir / ser','Lebre do deserto','Biliterais','Escreve o verbo wnn (existir) e Wenennefer (Osíris).'],
+            ['𓏇','W19','mỉ','como / igual a','Jarro de leite em rede','Biliterais','Preposição comparativa muito usada em "mỉ Rꜥ" (como Rá).'],
+            ['𓋭','S24','ṯz','atar / unir','Nó de cinto','Biliterais','Significa atar, unir ou proferir uma sentença.'],
+            ['𓈝','N40','šm','caminhar / ir','Lago sobre pernas','Biliterais','Escreve diretamente o verbo "caminhar / partir" (šm).'],
+            ['𓇳','N5','rꜥ / hrw','Rá / sol / dia','Disco solar','Biliterais','Representa o deus-sol Rá, o sol ou a unidade "dia".'],
+            ['𓍷','V10','šnw','cartucho real','Anel oval de corda','Biliterais','Moldura protetora que envolve os nomes do Faraó.'],
+            ['𓏠','Y5','mn','permanecer / estável','Tabuleiro de Senet','Biliterais','Presente nos nomes Amon, Amenemhat e Menkheperre.'],
+            ['𓌸','U6','mr','amar / amado','Enxada agrícola','Biliterais','Escreve o verbo mrj (amar) e o epíteto mry (amado).'],
+            ['𓆎','I6','km','preto / Egito (Kemet)','Pele de crocodilo','Biliterais','Raiz de Kemet (𓆎𓅓𓏏𓊖), "A Terra Negra" fértil do Nilo.'],
+            ['𓊨','Q1','st','trono / lugar','Assento escalonado','Biliterais','Compõe os nomes de Osíris e Ísis.'],
+            ['𓉻','O29','ꜥꜣ','grande / grandioso','Coluna de madeira','Biliterais','Unido a 𓉐 (pr) forma pr-ꜥꜣ ("Grande Casa" = Faraó).'],
+            ['𓁷','D2','ḥr','sobre / rosto','Rosto visto de frente','Biliterais','Preposição "sobre / em cima de"; com traço significa "rosto".'],
+            ['𓁶','D1','tp','cabeça / primeiro','Cabeça de perfil','Biliterais','Significa "cabeça", "chefe" ou "aquele que está sobre".'],
+            ['𓅠','G28','gm','encontrar / achar','Íbis-preta bicando','Biliterais','Escreve o verbo gmj (encontrar / descobrir).'],
+            ['𓄟','F31','ms','nascer / gerar','Três peles de raposa','Biliterais','Presente em Ramsés ("Rá o gerou") e Tutmés ("Thoth o gerou").'],
+            ['𓍛','U36','ḥm','servo / Majestade','Clava de lavandeiro','Biliterais','Usado em ḥm-nṯr (sacerdote) e ḥm=f (Sua Majestade).'],
+
+            // --- 16 TRILITERAIS ---
+            ['𓋹','S34','ꜥnḫ','vida / viver (Ankh)','Cruz ansata (Ankh)','Triliterais','O símbolo mais célebre do Egito Antigo: vida eterna.'],
+            ['𓄤','F35','nfr','bom / belo / perfeito','Coração e traqueia','Triliterais','Presente em Nefertiti ("A bela chegou") e Nefertari.'],
+            ['𓊵','R4','ḥtp','paz / oferenda / satisfeito','Pão sobre esteira','Triliterais','Abre a Fórmula de Oferenda (ḥtp-dỉ-nsw) e a saudação "Em Hotep".'],
+            ['𓆣','L1','ḫpr','tornar-se / Khepri','Besouro escaravelho','Triliterais','Simboliza transformação, renascimento e o sol da manhã.'],
+            ['𓊽','R11','ḏd','estabilidade (Djed)','Pilar Djed de Osíris','Triliterais','Representa firmeza, duração e a coluna vertebral de Osíris.'],
+            ['𓆄','H6','mꜣꜥt / šw','verdade / justiça (Maat)','Pena de avestruz','Triliterais','Emblema do equilíbrio cósmico contra o qual o coração era pesado.'],
+            ['𓊹','R8','nṯr','deus / divino','Bandeirola de templo','Triliterais','Significa "deus"; com três traços (𓊹𓏥) significa "deuses".'],
+            ['𓌀','S40','wꜣs','poder / domínio (Was)','Cetro Was','Triliterais','Aparece na tríade de bênçãos reais 𓋹𓊽𓌀 (Vida, Estabilidade e Poder).'],
+            ['𓇼','N14','dwꜣ / sbꜣ','adorar / estrela','Estrela de cinco pontas','Triliterais','Significa "estrela" e escreve o verbo dwꜣ (adorar pela manhã).'],
+            ['𓄊','F12','wsr','poderoso / forte','Cabeça de canídeo','Triliterais','Presente em Usermaatre (Ramsés II) e Senusret.'],
+            ['𓋾','S38','ḥqꜣ','governar / soberano','Cajado curvo (Heka)','Triliterais','Símbolo da autoridade pastoral do Faraó.'],
+            ['𓍉','U21','stp','escolher / escolhido','Enxó cortando madeira','Triliterais','Famoso no epíteto real stp-n-Rꜥ ("Escolhido de Rá").'],
+            ['𓊤','P8','ḫrw','voz / palavra','Remo de barco','Triliterais','Compõe mꜣꜥ-ḫrw ("Justo de Voz / Justificado").'],
+            ['𓌞','T18','šms','seguir / seguidor','Cajado com pacote','Triliterais','Indica acompanhar o rei ou o deus em procissão.'],
+            ['𓄔','F21','sḏm','ouvir / escutar','Orelha de bovino','Triliterais','Verbo-modelo de toda a gramática do Egípcio Médio.'],
+            ['𓆈','I1','ꜥšꜣ','muitos / numeroso','Lagartixa','Triliterais','Expressa grande quantidade ou abundância.'],
+
+            // --- 22 DETERMINATIVOS ---
+            ['𓀀','A1','=i (mudo)','homem / pessoa / eu','Homem sentado','Determinativos','Determina palavras masculinas e funciona como sufixo "eu / meu".'],
+            ['𓁐','B1','=i (mudo)','mulher / eu (f.)','Mulher sentada','Determinativos','Determina palavras femininas e funciona como "eu" para mulheres.'],
+            ['𓀭','A40','(mudo)','divindade / deus','Deus sentado com barba','Determinativos','Sinal mudo colocado ao final de nomes de deuses masculinos.'],
+            ['𓂻','D54','(mudo)','movimento / ir','Pernas caminhando','Determinativos','Determina verbos de movimento como ir, vir, sair e viajar.'],
+            ['𓀁','A2','(mudo)','falar / comer / pensar','Homem com mão na boca','Determinativos','Determina ações ligadas à boca, fala, alimentação e pensamento.'],
+            ['𓏛','Y1','(mudo)','ideia abstrata / saber','Rolo de papiro selado','Determinativos','Determina conceitos abstratos, conhecimento e escrita.'],
+            ['𓊖','O49','nỉwt','cidade / país','Cruzamento murado','Determinativos','Determina nomes de cidades e o próprio Egito (Kemet).'],
+            ['𓈉','N25','ḫꜣst','deserto / terra estrangeira','Três colinas desérticas','Determinativos','Determina regiões desérticas e países fora do vale do Nilo.'],
+            ['𓇹','N11','ỉꜥḥ / ꜣbd','lua / mês','Lua crescente','Determinativos','Representa a lua e a contagem dos meses do calendário.'],
+            ['𓆰','M2','(mudo)','planta / vegetação','Talo com folhas','Determinativos','Determinativo geral para plantas, ervas e flores.'],
+            ['𓄛','F27','(mudo)','animal / couro','Pele de mamífero','Determinativos','Determina nomes de mamíferos e objetos de couro.'],
+            ['𓌳','U1','mꜣꜣ','ver / verdadeiro','Foice de colheita','Determinativos','Escreve o verbo mꜣꜣ (ver) e mꜣꜥ (verdadeiro).'],
+            ['𓀜','A24','(mudo)','força / esforço físico','Homem com bastão','Determinativos','Determina ações vigorosas como construir, ensinar ou combater.'],
+            ['𓉗','O6','ḥwt','templo / mansão','Recinto murado','Determinativos','Designa templos e grandes domínios (ex: Ḥwt-Ḥr = Hathor).'],
+            ['𓊛','P1','dpt','barco / navegar','Barco sobre a água','Determinativos','Determina embarcações e viagens pelo rio Nilo.'],
+            ['𓋔','S3','dšrt','Coroa Vermelha','Coroa do Baixo Egito','Determinativos','Símbolo real do Baixo Egito (norte / Delta).'],
+            ['𓋑','S1','ḥḏt','Coroa Branca','Coroa do Alto Egito','Determinativos','Símbolo real do Alto Egito (sul / Vale do Nilo).'],
+            ['𓋖','S5','sḫmty','Coroa Dupla (Pschent)','Coroas unificadas','Determinativos','União das coroas Branca e Vermelha do Egito unificado.'],
+            ['𓆗','I12','ỉꜥrt','cobra / deusa (Uraeus)','Naja erguida','Determinativos','Determina deusas e protege a testa do Faraó.'],
+            ['𓅪','G37','(mudo)','pequeno / ruim / fraco','Pardal pequeno','Determinativos','Determina conceitos ligados a pequenez, tristeza ou defeito.'],
+            ['𓂼','D55','(mudo)','voltar / recuar','Pernas para trás','Determinativos','Determina verbos de retornar ou recuar.'],
+            ['𓊮','Q7','(mudo)','fogo / calor','Braseiro com chama','Determinativos','Determina fogo, calor, luz intensa e cozinhar.'],
+
+            // --- 16 DEUSES & REALEZA ---
+            ['𓅃','G5','ḥr','Hórus','Falcão em pé','Deuses & Realeza','Deus falcão protetor da realeza; o Faraó era o Hórus vivo.'],
+            ['𓃢','E15','ỉnpw','Anúbis','Chacal sobre santuário','Deuses & Realeza','Guardião das necrópoles e mestre do embalsamamento.'],
+            ['𓅝','G26','ḏḥwty','Thoth','Íbis sobre estandarte','Deuses & Realeza','Deus da escrita, sabedoria, matemática e patrono dos escribas.'],
+            ['𓆊','I3','sbk','Sobek','Crocodilo','Deuses & Realeza','Deus-crocodilo senhor das águas férteis e da força.'],
+            ['𓁧','C10','mꜣꜥt','Maat (Deusa)','Deusa com pena na cabeça','Deuses & Realeza','Personificação da Verdade, Justiça e Ordem Cósmica.'],
+            ['𓁛','C2','rꜥ-ḥr-ꜣḫty','Rá-Harakhty','Deus falcão com disco solar','Deuses & Realeza','Forma solar de Rá unido a Hórus dos Dois Horizontes.'],
+            ['𓁚','C1','rꜥ','Rá (Deus-Sol)','Deus sentado com disco solar','Deuses & Realeza','Criador solar supremo que navega o céu em sua barca.'],
+            ['𓁩','C12','ỉmn','Amon','Deus com duas plumas altas','Deuses & Realeza','O Oculto, rei dos deuses em Tebas.'],
+            ['𓁝','C4','ḫnmw','Khnum','Deus com cabeça de carneiro','Deuses & Realeza','Deus oleiro que molda os seres humanos no torno.'],
+            ['𓁟','C6','ỉnpw','Anúbis (antropomórfico)','Deus com cabeça de chacal','Deuses & Realeza','Conduz o falecido até a balança do julgamento.'],
+            ['𓁠','C7','stḫ','Seth','Deus com cabeça mítica','Deuses & Realeza','Senhor das tempestades, do deserto e da força bruta.'],
+            ['𓂀','D10','wḏꜣt','Olho de Hórus (Udjat)','Olho sagrado de falcão','Deuses & Realeza','Amuleto supremo de proteção, cura e integridade.'],
+            ['𓋞','S12','nbw','ouro / divino','Colar de ouro','Deuses & Realeza','Os egípcios acreditavam que a carne dos deuses era feita de ouro.'],
+            ['𓂞','D37','rdỉ / dỉ','dar / oferecer','Braço com pão cônico','Deuses & Realeza','Verbo fundamental nas oferendas reais e divinas.'],
+            ['𓏙','X8','dỉ','dar / ofertar','Pão cônico ritual','Deuses & Realeza','Usado na fórmula ḥtp-dỉ-nsw e em dỉ ꜥnḫ ("dado vida").'],
+            ['𓂜','D35','n','não / negação','Braços abertos em negação','Deuses & Realeza','Partícula negativa essencial na Regra de Gunn.'],
+
+            // --- 12 NATUREZA & OBJETOS ---
+            ['𓇯','N1','pt','céu / firmamento','Abóbada celeste','Natureza & Objetos','Representa o céu (pt) e a deusa Nut.'],
+            ['𓈌','N27','ꜣḫt','horizonte','Sol entre duas montanhas','Natureza & Objetos','Lugar de renascimento diário do sol (presente em Akhenaton).'],
+            ['𓈋','N26','ḏw','montanha','Duas montanhas e vale','Natureza & Objetos','Presente no título de Anúbis "sobre sua montanha".'],
+            ['𓊡','P5','ṯꜣw','vento / sopro de vida','Vela enfunada','Natureza & Objetos','Usado na bela expressão ṯꜣw n ꜥnḫ ("o sopro da vida").'],
+            ['𓏞','Y3','sš','escriba / escrever','Estojo de escriba','Natureza & Objetos','Paleta com tinta preta e vermelha, pote de água e junco.'],
+            ['𓏐','X2','t','pão / alimento','Pão alto de oferenda','Natureza & Objetos','Item número 1 nas mesas de oferendas funerárias.'],
+            ['𓏊','W22','ḥnqt','cerveja / bebida','Jarro de cerveja','Natureza & Objetos','Alimento cotidiano básico e oferenda ritual indispensável.'],
+            ['𓃾','F1','kꜣw','boi / gado','Cabeça de boi','Natureza & Objetos','Abreviação padrão para oferendas de carne bovina.'],
+            ['𓅿','H1','ꜣpd','ave / ganso','Cabeça de pato','Natureza & Objetos','Abreviação padrão para oferendas de aves.'],
+            ['𓊸','R7','snṯr','incenso','Incensário fumegante','Natureza & Objetos','Literalmente "aquilo que torna divino" (s-nṯr).'],
+            ['𓋳','S28','mnḫt','linho / vestes','Tecido dobrado','Natureza & Objetos','Representa roupas puras e linho fino.'],
+            ['𓂦','D45','ḏsr','sagrado / sublime','Braço com cetro','Natureza & Objetos','Compõe tꜣ ḏsr ("A Terra Sagrada" = necrópole).'],
+
+            // --- 8 NÚMEROS & TEMPO ---
+            ['𓏤','Z1','wꜥ (1)','número 1 / objeto literal','Traço vertical','Números & Tempo','Vale 1 ou indica que o sinal anterior significa o objeto literal.'],
+            ['𓎆','V20','mḏw (10)','número 10 (dez)','Peia curva de gado','Números & Tempo','Repetido para formar 20, 30, 40, etc.'],
+            ['𓍢','V1','št (100)','número 100 (cem)','Rolo de corda','Números & Tempo','Representa as centenas no sistema decimal egípcio.'],
+            ['𓆼','M12','ḫꜣ (1.000)','número 1.000 (mil)','Flor de lótus','Números & Tempo','Usado nas oferendas ("mil pães, mil cervejas...").'],
+            ['𓂭','D50','ḏbꜥ (10.000)','número 10.000 (dez mil)','Dedo indicador erguido','Números & Tempo','Representa dezenas de milhares em registros de tributos.'],
+            ['𓆐','I8','ḥfn (100.000)','número 100.000 (cem mil)','Girino','Números & Tempo','Símbolo de multidões incontáveis como girinos no Nilo.'],
+            ['𓁨','C11','ḥḥ (1.000.000)','número 1 milhão / eternidade','Deus Heh ajoelhado','Números & Tempo','Segura ramos de anos desejando "milhões de anos" ao rei.'],
+            ['𓆳','M4','rnpt','ano / tempo','Ramo de palmeira entalhado','Números & Tempo','Abre todas as datas oficiais de reinado (rnpt-sp).']
+        ];
+
+        const GLYPHS = RAW_GLYPHS.map(r => ({
+            glyph: r[0], gardiner: r[1], sound: r[2], meaning: r[3],
+            depiction: r[4], category: r[5], note: r[6]
+        }));
+
+        const GLYPH_MAP = {};
+        const GARDINER_MAP = {};
+        GLYPHS.forEach(g => {
+            GLYPH_MAP[g.glyph] = g;
+            GARDINER_MAP[g.gardiner.toUpperCase()] = g;
+        });
+
+        // ==================== 2. 42 EXPRESSÕES, CARTUCHOS & ESTELAS ====================
+        const COMPOUNDS = [
+            { g: '𓋹𓍑𓋴', s: 'ꜥnḫ wḏꜣ snb', pt: 'Vida, Prosperidade e Saúde!', cat: 'Bênçãos', note: 'Saudação protetora abreviada após o nome do Faraó.' },
+            { g: '𓊵𓏙𓇓', s: 'ḥtp-dỉ-nsw', pt: 'Uma oferenda que o rei dá', cat: 'Estelas', note: 'Fórmula de oferenda clássica com transposição honorífica de nsw.' },
+            { g: '𓆄𓏏', s: 'mꜣꜥt', pt: 'Maat (Verdade, Justiça e Ordem)', cat: 'Conceitos', note: 'Princípio cósmico que mantém o universo em equilíbrio.' },
+            { g: '𓇳𓅭', s: 'zꜣ Rꜥ', pt: 'Filho de Rá', cat: 'Realeza', note: 'Título que precede o nome de nascimento do Faraó.' },
+            { g: '𓇓𓆤', s: 'nsw-bỉty', pt: 'Rei do Alto e Baixo Egito', cat: 'Realeza', note: 'Junco do Sul + Abelha do Norte; precede o nome de coroação.' },
+            { g: '𓉐𓉻', s: 'pr-ꜥꜣ', pt: 'Faraó (A Grande Casa)', cat: 'Realeza', note: 'Originalmente designava o palácio real e passou a designar o monarca.' },
+            { g: '𓄤𓏏𓁐', s: 'nfrt', pt: 'A Bela / Perfeita', cat: 'Conceitos', note: 'Forma feminina de nfr (bom/belo) com terminação -t e determinativo.' },
+            { g: '𓋹𓊽𓌀', s: 'ꜥnḫ ḏd wꜣs', pt: 'Vida, Estabilidade e Poder', cat: 'Bênçãos', note: 'Tríade de bênçãos gravada nas paredes dos templos.' },
+            { g: '𓇋𓏠𓈖𓏏𓅱𓏏𓋹', s: 'twt-ꜥnḫ-ỉmn', pt: 'Tutancâmon (Imagem Viva de Amon)', cat: 'Cartuchos', note: 'Cartucho célebre do jovem faraó da 18ª Dinastia.' },
+            { g: '𓇳𓆄𓂓', s: 'mꜣꜥt-kꜣ-rꜥ', pt: 'Maatkare (Hatshepsut)', cat: 'Cartuchos', note: 'Prenome da grande rainha-faraó: "Verdade é o Ka de Rá".' },
+            { g: '𓇳𓏠𓆣', s: 'mn-ḫpr-rꜥ', pt: 'Menkheperre (Tutmés III)', cat: 'Cartuchos', note: 'Prenome do grande estrategista: "Duradoura é a manifestação de Rá".' },
+            { g: '𓇳𓄊𓆄𓍉𓈖', s: 'wsr-mꜣꜥt-rꜥ stp-n-rꜥ', pt: 'Usermaatre Setepenre (Ramsés II)', cat: 'Cartuchos', note: 'Poderosa é a Justiça de Rá, Escolhido de Rá.' },
+            { g: '𓇳𓎟𓆄', s: 'nb-mꜣꜥt-rꜥ', pt: 'Nebmaatre (Amenhotep III)', cat: 'Cartuchos', note: 'Senhor da Verdade de Rá — era de ouro da 18ª Dinastia.' },
+            { g: '𓈎𓃭𓇋𓍯𓊪𓄿𓂧𓂋𓄿𓏏𓁐', s: 'qlỉwpꜣdrꜣt', pt: 'Cleópatra (Cartucho Ptolemaico)', cat: 'Cartuchos', note: 'Cartucho fundamental que ajudou Champollion a decifrar os hieróglifos!' },
+            { g: '𓆎𓅓𓏏𓊖', s: 'kmt', pt: 'Kemet (Egito — A Terra Negra)', cat: 'Geografia', note: 'Referência ao solo negro e fértil trazido pela cheia do Nilo.' },
+            { g: '𓊪𓏏𓇯', s: 'pt', pt: 'Céu / Firmamento', cat: 'Natureza', note: 'p + t + determinativo de abóbada celeste.' },
+            { g: '𓁹𓊨𓀭', s: 'ꜣsỉr', pt: 'Osíris (Senhor do Além)', cat: 'Deuses', note: 'Olho + trono + determinativo divino.' },
+            { g: '𓊨𓏏𓁐', s: 'ꜣst', pt: 'Ísis (Deusa Mãe)', cat: 'Deuses', note: 'Trono + t feminino + determinativo de deusa.' },
+            { g: '𓇋𓏠𓈖𓀭', s: 'ỉmn', pt: 'Amon (O Oculto)', cat: 'Deuses', note: 'i + mn + complemento fonético n + determinativo divino.' },
+            { g: '𓇋𓈖𓊪𓅱𓃢', s: 'ỉnpw', pt: 'Anúbis (Guardião)', cat: 'Deuses', note: 'i-n-p-w + determinativo do chacal.' },
+            { g: '𓊪𓏏𓎛𓀭', s: 'ptḥ', pt: 'Ptah (Criador de Mênfis)', cat: 'Deuses', note: 'p + t + ḥ + determinativo divino.' },
+            { g: '𓎟𓇿𓇿', s: 'nb tꜣwy', pt: 'Senhor das Duas Terras', cat: 'Realeza', note: 'nb ANTES do substantivo = "Senhor de...".' },
+            { g: '𓊹𓎟', s: 'nṯr nb', pt: 'Todo deus / cada deus', cat: 'Conceitos', note: 'nb DEPOIS do substantivo = "todo / cada".' },
+            { g: '𓊹𓄤', s: 'nṯr nfr', pt: 'O Deus Perfeito (Faraó)', cat: 'Realeza', note: 'Substantivo nṯr seguido do adjetivo nfr.' },
+            { g: '𓊹𓉻', s: 'nṯr ꜥꜣ', pt: 'O Grande Deus', cat: 'Deuses', note: 'Epíteto clássico de Osíris e Rá.' },
+            { g: '𓊹𓍛', s: 'ḥm-nṯr', pt: 'Sacerdote (Servo do Deus)', cat: 'Títulos', note: 'Transposição honorífica: nṯr vem antes de ḥm por reverência.' },
+            { g: '𓎟𓏏𓉐', s: 'nbt pr', pt: 'Senhora da Casa (Dama)', cat: 'Títulos', note: 'Título honroso das administradoras do lar.' },
+            { g: '𓅭𓇓', s: 'zꜣ nsw', pt: 'Filho do Rei (Príncipe)', cat: 'Títulos', note: 'Genitivo direto: filho + rei.' },
+            { g: '𓅭𓏏𓇓', s: 'zꜣt nsw', pt: 'Filha do Rei (Princesa)', cat: 'Títulos', note: 'Marca feminina -t em zꜣt.' },
+            { g: '𓌢𓈖𓀀', s: 'sn', pt: 'Irmão', cat: 'Família', note: 'Biliteral sn + complemento n + determinativo masculino.' },
+            { g: '𓌢𓈖𓏏𓁐', s: 'snt', pt: 'Irmã', cat: 'Família', note: 'sn + complemento n + feminino -t + determinativo feminino.' },
+            { g: '𓂋𓈖', s: 'rn', pt: 'Nome', cat: 'Conceitos', note: 'Identidade espiritual essencial do egípcio.' },
+            { g: '𓂋𓈖𓄤', s: 'rn nfr', pt: 'Belo Nome / Bom Nome', cat: 'Conceitos', note: 'Apelido carinhoso ou honroso registrado nas estelas.' },
+            { g: '𓋹𓈖𓐍', s: 'ꜥnḫ', pt: 'Vida / Viver (com complementos)', cat: 'Conceitos', note: 'n e ḫ confirmam o final do triliteral ꜥnḫ sem duplicar o som.' },
+            { g: '𓄤𓆑𓂋', s: 'nfr', pt: 'Bom / Belo (com complementos)', cat: 'Conceitos', note: 'f e r confirmam o final de nfr.' },
+            { g: '𓅓𓊵𓏏𓊪', s: 'm ḥtp', pt: 'Em paz (Em Hotep!)', cat: 'Bênçãos', note: 'Saudação tradicional egípcia de paz e harmonia.' },
+            { g: '𓊡𓈖𓋹', s: 'ṯꜣw n ꜥnḫ', pt: 'O sopro da vida', cat: 'Estelas', note: 'Genitivo indireto ligado por n ("de").' },
+            { g: '𓏐𓏊𓃾𓅿', s: 't ḥnqt kꜣ ꜣpd', pt: 'Pão, cerveja, boi e ave', cat: 'Estelas', note: 'Quarteto essencial das oferendas funerárias (BM EA 562 / 162).' },
+            { g: '𓇋𓈖𓎡𓀀', s: 'ỉnk', pt: 'Eu (sou...)', cat: 'Gramática', note: 'Pronome independente de autoapresentação.' },
+            { g: '𓇾𓂦', s: 'tꜣ ḏsr', pt: 'A Terra Sagrada (Necrópole)', cat: 'Estelas', note: 'Nome poético do cemitério real.' },
+            { g: '𓏙𓋹𓏇𓇳', s: 'dỉ ꜥnḫ mỉ rꜥ', pt: 'Dado vida como Rá', cat: 'Bênçãos', note: 'Fórmula de bênção eterna nos monumentos.' },
+            { g: '𓉐𓂋𓏏𓊤', s: 'prt-ḫrw', pt: 'Oferenda de voz (Apelo aos Vivos)', cat: 'Estelas', note: 'Ao ler a fórmula em voz alta, o alimento se materializa no Além.' }
+        ];
+
+        // ==================== 3. PRONOMES & 20 VERBOS ESSENCIAIS ====================
+        const PRONOUNS = [
+            { label: 'Eu (=i)', tr: '=i', suf: '𓀀', subj: 'Eu' },
+            { label: 'Você m. (=k)', tr: '=k', suf: '𓎡', subj: 'Você' },
+            { label: 'Você f. (=t)', tr: '=ṯ', suf: '𓍿', subj: 'Você' },
+            { label: 'Ele (=f)', tr: '=f', suf: '𓆑', subj: 'Ele' },
+            { label: 'Ela (=s)', tr: '=s', suf: '𓋴', subj: 'Ela' },
+            { label: 'Nós (=n)', tr: '=n', suf: '𓈖𓏥', subj: 'Nós' },
+            { label: 'Vocês (=tn)', tr: '=ṯn', suf: '𓍿𓈖𓏥', subj: 'Vocês' },
+            { label: 'Eles/Elas (=sn)', tr: '=sn', suf: '𓋴𓈖𓏥', subj: 'Eles' }
+        ];
+
+        function makeVerb(root, stem, pt, vclass, pres, past, fut, imp) {
+            const ex8 = a => [a[0], a[1], a[1], a[1], a[1], a[2], a[3], a[3]];
+            return { root, stem, pt, vclass, pres: ex8(pres), past: ex8(past), fut: ex8(fut), imp };
+        }
+
+        const VERBS = [
+            makeVerb('sḏm','𓄔𓅓','Ouvir / Escutar','Forte (3-lit.)',['ouço','ouve','ouvimos','ouvem'],['ouvi','ouviu','ouvimos','ouviram'],['ouvirei','ouvirá','ouviremos','ouvirão'],'Ouça!'),
+            makeVerb('ꜥnḫ','𓋹𓈖𓐍','Viver','Forte (3-lit.)',['vivo','vive','vivemos','vivem'],['vivi','viveu','vivemos','viveram'],['viverei','viverá','viveremos','viverão'],'Viva!'),
+            makeVerb('mrj','𓌸𓂋','Amar / Desejar','Fraco (3ae-inf.)',['amo','ama','amamos','amam'],['amei','amou','amamos','amaram'],['amarei','amará','amaremos','amarão'],'Ame!'),
+            makeVerb('rḫ','𓂋𓐍𓏛','Saber / Conhecer','Forte (2-lit.)',['sei','sabe','sabemos','sabem'],['soube','soube','soubemos','souberam'],['saberei','saberá','saberemos','saberão'],'Saiba!'),
+            makeVerb('jrj','𓁹','Fazer / Agir','Fraco (3ae-inf.)',['faço','faz','fazemos','fazem'],['fiz','fez','fizemos','fizeram'],['farei','fará','faremos','farão'],'Faça!'),
+            makeVerb('dd','𓂞','Dar / Colocar (forma curta)','Irregular',['dou','dá','damos','dão'],['dei','deu','demos','deram'],['darei','dará','daremos','darão'],'Dê!'),
+            makeVerb('prj','𓉐𓂋𓂻','Sair / Emergir','Movimento',['saio','sai','saímos','saem'],['saí','saiu','saímos','saíram'],['sairei','sairá','sairemos','sairão'],'Saia!'),
+            makeVerb('hꜣj','𓉔𓄿𓂻','Descer / Baixar','Movimento',['desço','desce','descemos','descem'],['desci','desceu','descemos','desceram'],['descerei','descerá','desceremos','descerão'],'Desça!'),
+            makeVerb('šm','𓈝𓅓','Caminhar / Ir','Movimento',['caminho','caminha','caminhamos','caminham'],['caminhei','caminhou','caminhamos','caminharam'],['caminharei','caminhará','caminharemos','caminharão'],'Caminhe!'),
+            makeVerb('wnm','𓃹𓈖𓅓𓀁','Comer','Forte (3-lit.)',['como','come','comemos','comem'],['comi','comeu','comemos','comeram'],['comerei','comerá','comeremos','comerão'],'Coma!'),
+            makeVerb('swr','𓋴𓅱𓂋𓈗𓀁','Beber','Forte (3-lit.)',['bebo','bebe','bebemos','bebem'],['bebi','bebeu','bebemos','beberam'],['beberei','beberá','beberemos','beberão'],'Beba!'),
+            makeVerb('mꜣꜣ','𓌳𓁹','Ver / Olhar','Duplicante',['vejo','vê','vemos','veem'],['vi','viu','vimos','viram'],['verei','verá','veremos','verão'],'Veja!'),
+            makeVerb('ḥtp','𓊵𓏏𓊪','Descansar / Estar em paz','Forte (3-lit.)',['descanso','descansa','descansamos','descansam'],['descansei','descansou','descansamos','descansaram'],['descansarei','descansará','descansaremos','descansarão'],'Descanse!'),
+            makeVerb('nfr','𓄤𓆑𓂋','Ser bom / belo','Adjetival',['sou belo','é belo','somos belos','são belos'],['fui belo','foi belo','fomos belos','foram belos'],['serei belo','será belo','seremos belos','serão belos'],'Seja belo!'),
+            makeVerb('ḏd','𓆓𓂧','Dizer / Falar','Forte (2-lit.)',['digo','diz','dizemos','dizem'],['disse','disse','dissemos','disseram'],['direi','dirá','diremos','dirão'],'Diga!'),
+            makeVerb('sš','𓏞','Escrever','Forte (3-lit.)',['escrevo','escreve','escrevemos','escrevem'],['escrevi','escreveu','escrevemos','escreveram'],['escreverei','escreverá','escreveremos','escreverão'],'Escreva!'),
+            makeVerb('wḏ','𓅱𓆓𓏛','Ordenar / Decretar','Forte (2-lit.)',['ordeno','ordena','ordenamos','ordenam'],['ordenei','ordenou','ordenamos','ordenaram'],['ordenarei','ordenará','ordenaremos','ordenarão'],'Ordene!'),
+            makeVerb('ꜥq','𓂝𓈎𓂻','Entrar','Movimento',['entro','entra','entramos','entram'],['entrei','entrou','entramos','entraram'],['entrarei','entrará','entraremos','entrarão'],'Entre!'),
+            makeVerb('rḏj','𓂞','Conceder / Ofertar','Irregular',['concedo','concede','concedemos','concedem'],['concedi','concedeu','concedemos','concederam'],['concederei','concederá','concederemos','concederão'],'Conceda!'),
+            makeVerb('hꜣb','𓉔𓄿𓃀𓂻','Enviar / Mandar','Forte (3-lit.)',['envio','envia','enviamos','enviam'],['enviei','enviou','enviamos','enviaram'],['enviarei','enviará','enviaremos','enviarão'],'Envie!')
+        ];
+
+        // ==================== 4. TRILHA DE 100 LIÇÕES (10 UNIDADES × 10 LIÇÕES) ====================
+        const UNITS = [
+            {
+                id: 1, title: 'Unidade 1 — Alfabeto Uniliteral I',
+                desc: 'Vogais aparentes, labiais, nasais e os famosos 4 sons de H.',
+                lessons: [
+                    { id:'u1l1', icon:'𓄿', title:'Vogais Aparentes (ꜣ, ỉ, ꜥ, w)', src:'Collier & Manley §4', brief:'Os egípcios não escreviam vogais, mas 4 consoantes suaves funcionam na prática como "vogais aparentes": ꜣ (a), ỉ (i), ꜥ (a aberto) e w (u).', nemesTip:'É como abreviar "você" para "vc" no celular — só que há 4.000 anos!', glyphs:['G1','M17','D36','G43'] },
+                    { id:'u1l2', icon:'𓅓', title:'Labiais & Nasais (b, p, f, m, n)', src:'Gardiner • Uniliterais', brief:'Estas cinco consoantes são a espinha dorsal das frases: 𓅓 (m) significa "em/como", 𓈖 (n) significa "para/de" e 𓆑 (f) significa "ele".', nemesTip:'A coruja 𓅓 aparece em quase todo papiro — vire amigo dela!', glyphs:['D58','Q3','I9','G17','N35'] },
+                    { id:'u1l3', icon:'𓎛', title:'Os 4 Sons de "H" (h, ḥ, ḫ, ẖ)', src:'Allen • Fonologia', brief:'O egípcio distinguia quatro sons de H: o suave 𓉔 (abrigo), o enfático 𓎛 (pavio) e os guturais 𓐍 (kh) e 𓄡 (ch).', nemesTip:'Quatro sons de H?! Respire fundo que você vai tirar de letra!', glyphs:['O4','V28','Aa1','F32'] },
+                    { id:'u1l4', icon:'𓂋', title:'A Boca (r) & Sibilantes (z, s, š)', src:'Collier & Manley §4', brief:'Conheça a boca 𓂋 (r), os dois sinais de "s" (𓊃 e 𓋴) e o lago 𓈙 com som de "sh".', nemesTip:'Dica de ouro: 𓂋 sem traço significa "para"; com traço 𓂋𓏤 significa "boca"!', glyphs:['D21','O34','S29','N37'] },
+                    { id:'u1l5', icon:'𓎡', title:'Oclusivas Velares (q, k, g)', src:'Gardiner • Uniliterais', brief:'Diferencie a colina 𓈎 (q), o cesto com alça 𓎡 (k = "você" masculino) e o suporte de jarro 𓎼 (g).', nemesTip:'Fácil de lembrar: 𓎡 tem alça para você segurar ("k" = "você")!', glyphs:['N29','V31','W11'] },
+                    { id:'u1l6', icon:'𓏏', title:'Dentais & Palatais (t, ṯ, d, ḏ)', src:'Collier & Manley Ex. 1.2', brief:'O pão 𓏏 (t) marca o feminino; a corda 𓍿 (ṯ) marca "você" feminino; a mão 𓂧 (d) e a cobra 𓆓 (ḏ) formam "dizer" (ḏd).', nemesTip:'Viu um pãozinho 𓏏 no fim de um nome? Quase sempre é feminino!', glyphs:['X1','V13','D46','I10'] },
+                    { id:'u1l7', icon:'𓊪', title:'Primeiras Palavras Fonéticas', src:'Collier & Manley Ex. 1.3', brief:'Junte uniliterais para ler palavras reais como pt (céu), rn (nome) e Ptah (o deus artesão de Mênfis).', nemesTip:'Leia sempre olhando de frente para o rosto dos bichinhos!', glyphs:['Q3','X1','N1','D21','N35','V28'], compounds:[15,20,31] },
+                    { id:'u1l8', icon:'𓆑', title:'Contrastes Visuais (f vs. ḏ, k vs. nb)', src:'Treino Anti-Confusão', brief:'Alguns sinais parecem próximos, como 𓆑 (víbora f) e 𓆓 (cobra ḏ), ou 𓎡 (k) e 𓎟 (nb). Vamos treinar o olhar!', nemesTip:'A víbora 𓆑 tem chifrinhos; a cobra 𓆓 é lisinha!', glyphs:['I9','I10','V31','V30','O4','V28'] },
+                    { id:'u1l9', icon:'𓅱', title:'Sons e Natureza no Alfabeto', src:'Gardiner • Classificação', brief:'Associe cada uniliteral ao elemento da natureza que ele retrata no vale do Nilo.', nemesTip:'Cada letra egípcia é uma mini obra de arte!', glyphs:['G1','G17','G43','D58','D46','N37'] },
+                    { id:'u1l10', icon:'𓏞', title:'Exame da Unidade 1: Alfabeto I', src:'Revisão • Unidade 1', brief:'Consolide os 24 uniliterais misturando sons, desenhos e primeiras palavras completas.', nemesTip:'Passou aqui, você já lê o alfabeto dos faraós!', glyphs:['G1','M17','D36','G17','N35','D21','Aa1','S29'], compounds:[15,20,31] }
+                ]
+            },
+            {
+                id: 2, title: 'Unidade 2 — Alfabeto Uniliteral II & Direção da Escrita',
+                desc: 'Domine a leitura em linhas, colunas, agrupamento em quadrados e palavras cotidianas.',
+                lessons: [
+                    { id:'u2l1', icon:'𓄿', title:'Direção da Escrita: Para Onde Olham?', src:'Collier & Manley §2', brief:'Os hieróglifos podem ser lidos da esquerda para a direita ou vice-versa: basta ler NA DIREÇÃO para onde os rostos dos animais e pessoas olham!', nemesTip:'Se o pássaro olha para a esquerda, comece pela esquerda!', glyphs:['G1','G17','G43','I9'] },
+                    { id:'u2l2', icon:'𓏞', title:'Agrupamento em Quadrados (Cadrat)', src:'Allen §1.5', brief:'Os escribas organizavam os sinais em blocos harmônicos (cadrats), empilhando sinais baixos (como 𓈖 e 𓂋) para não deixar espaços vazios.', nemesTip:'Estética era coisa séria na Casa da Vida!', glyphs:['N35','D21','X1','Q3'] },
+                    { id:'u2l3', icon:'𓂋', title:'Nomes & Identidade (rn, rn nfr)', src:'Collier & Manley §8', brief:'Combine 𓂋 (r) e 𓈖 (n) para ler rn ("nome") e rn nfr ("belo nome"), fundamental nas estelas.', nemesTip:'Guardar o nome de alguém vivo na memória era dar vida eterna!', glyphs:['D21','N35','F35','A1'], compounds:[31,32] },
+                    { id:'u2l4', icon:'𓊪', title:'O Céu e a Terra (pt, tꜣ, mw)', src:'Vocabulário Básico', brief:'Leia os grandes elementos cósmicos: 𓊪𓏏𓇯 (pt = céu), 𓇿 (tꜣ = terra) e 𓈗 (mw = água).', nemesTip:'Céu, terra e água: o kit básico do universo egípcio!', glyphs:['Q3','X1','N1','N17','N35A'], compounds:[15] },
+                    { id:'u2l5', icon:'𓆎', title:'Kemet: A Terra Negra (kmt)', src:'Geografia Egípcia', brief:'Os egípcios chamavam seu país de Kemet (𓆎𓅓𓏏𓊖), "A Terra Negra", pela lama fértil do Nilo.', nemesTip:'Nada de "Egito" — esse nome veio dos gregos muito depois!', glyphs:['I6','G17','X1','O49'], compounds:[14] },
+                    { id:'u2l6', icon:'𓅓', title:'Preposições Uniliterais (m, n, r)', src:'Collier & Manley §20', brief:'Três letras simples que conectam quase todas as frases: 𓅓 (em/como), 𓈖 (para/de) e 𓂋 (para/em direção a).', nemesTip:'Três letrinhas, mil frases possíveis!', glyphs:['G17','N35','D21','W19'] },
+                    { id:'u2l7', icon:'𓏐', title:'Alimentos do Cotidiano (t, ḥnqt)', src:'Vida no Nilo', brief:'Pão (𓏐) e cerveja (𓏊) eram a base da alimentação — e até o salário dos construtores das pirâmides!', nemesTip:'Imagina receber o salário em pão fresquinho e cerveja!', glyphs:['X2','W22','F1','H1'], compounds:[37] },
+                    { id:'u2l8', icon:'𓈙', title:'Sons Guturais e Sibilantes em Palavras', src:'Fonologia Prática', brief:'Pratique reconhecer 𓐍 (ḫ), 𓎛 (ḥ), 𓈙 (š) e 𓈎 (q) dentro de palavras reais.', nemesTip:'Seu ouvido de escriba está ficando afiado!', glyphs:['Aa1','V28','N37','N29'] },
+                    { id:'u2l9', icon:'𓆓', title:'Falar e Ouvir (ḏd, sḏm)', src:'Collier & Manley §14', brief:'Conheça 𓆓𓂧 (ḏd = dizer) e 𓄔𓅓 (sḏm = ouvir), os dois verbos mais comuns nos diálogos de templos.', nemesTip:'"Palavras ditas por..." abre quase toda inscrição divina!', glyphs:['I10','D46','F21','G17'] },
+                    { id:'u2l10', icon:'𓇋', title:'Exame da Unidade 2: Leitura Fluente', src:'Revisão • Unidade 2', brief:'Teste sua leitura de palavras completas, direção da escrita e preposições.', nemesTip:'Unidade 2 no bolso! Vamos para os biliterais!', glyphs:['G1','D21','N35','G17','I6','O49','X2','W22'], compounds:[14,15,31,37] }
+                ]
+            },
+            {
+                id: 3, title: 'Unidade 3 — Biliterais Essenciais & Complementos Fonéticos',
+                desc: 'Sinais que valem 2 consoantes juntas e o papel dos complementos fonéticos.',
+                lessons: [
+                    { id:'u3l1', icon:'𓉐', title:'Casa e Grandeza (pr, wr, nb, ꜥꜣ)', src:'Gardiner • Biliterais', brief:'Um único biliteral vale 2 sons: 𓉐 (pr = casa), 𓅨 (wr = grande), 𓎟 (nb = senhor/todo) e 𓉻 (ꜥꜣ = grande).', nemesTip:'𓉐 + 𓉻 = pr-ꜥꜣ ("A Grande Casa" = Faraó)!', glyphs:['O1','G36','V30','O29'], compounds:[5] },
+                    { id:'u3l2', icon:'𓂓', title:'Ka, Ba, Ib e Trono (kꜣ, bꜣ, ỉb, st)', src:'Collier & Manley §11', brief:'As partes espirituais do ser humano: Ka (𓂓), Ba (𓅡), Ib/Coração (𓄣) e o Trono/Lugar (𓊨).', nemesTip:'O Ka recebe oferendas e o Ba viaja livremente!', glyphs:['D28','G29','F34','Q1'] },
+                    { id:'u3l3', icon:'𓅭', title:'Família e Relações (zꜣ, sn, ms, mr)', src:'Collier & Manley Cap. 2', brief:'Domine 𓅭 (zꜣ = filho), 𓌢 (sn = irmão), 𓄟 (ms = nascer) e 𓌸 (mr = amar).', nemesTip:'Viu 𓄟 (ms) em Ramsés? Significa "nascido de"!', glyphs:['G39','T22','F31','U6'], compounds:[27,28,29,30] },
+                    { id:'u3l4', icon:'𓁹', title:'Biliterais de Ação (ỉr, wn, gm, šm)', src:'Collier & Manley • Verbos', brief:'Quatro biliterais muito frequentes: 𓁹 (ỉr = fazer), 𓃹 (wn = existir), 𓅠 (gm = encontrar) e 𓈝 (šm = caminhar).', nemesTip:'A lebre 𓃹 (wn) é um dos sinais mais simpáticos da escrita!', glyphs:['D4','E34','G28','N40'] },
+                    { id:'u3l5', icon:'𓏠', title:'Permanência & Realeza (mn, sw, bỉt, šnw)', src:'Lista de Gardiner', brief:'Conheça o tabuleiro de Senet 𓏠 (mn), o junco 𓇓 (nsw), a abelha 𓆤 (bỉt) e o anel real 𓍷 (šnw).', nemesTip:'O jogo de tabuleiro Senet virou o som "mn" (permanecer)!', glyphs:['Y5','M23','L2','V10'], compounds:[4] },
+                    { id:'u3l6', icon:'𓁷', title:'Posição e Comparação (ḥr, tp, mỉ, ṯz)', src:'Allen • Preposições', brief:'Estude 𓁷 (ḥr = sobre), 𓁶 (tp = cabeça/chefe), 𓏇 (mỉ = como) e 𓋭 (ṯz = atar/unir).', nemesTip:'Em "mỉ Rꜥ" (como Rá), 𓏇 faz a comparação brilhar!', glyphs:['D2','D1','W19','S24'], compounds:[40] },
+                    { id:'u3l7', icon:'𓌸', title:'Complementos Fonéticos na Prática', src:'Collier & Manley §12', brief:'Letras simples após um biliteral ou triliteral (como 𓄤𓆑𓂋 = nfr) NÃO duplicam o som: apenas confirmam a leitura!', nemesTip:'É o corretor ortográfico dos escribas antigos!', glyphs:['F35','S34','Y5','T22'], compounds:[18,33,34] },
+                    { id:'u3l8', icon:'𓍛', title:'Títulos e Ofícios (ḥm, mr, nb)', src:'Collier & Manley §24', brief:'Combine 𓍛 (ḥm = servo/Majestade), 𓈘 (mr = canal/supervisor) e 𓎟 (nb = senhor) em títulos oficiais.', nemesTip:'Em 𓊹𓍛 (sacerdote), o deus vem antes por reverência!', glyphs:['U36','N36','V30','R8'], compounds:[25,26] },
+                    { id:'u3l9', icon:'𓎟', title:'O Duplo Sentido de 𓎟 (nb): Senhor vs. Todo', src:'Collier & Manley §16', brief:'ANTES do nome, 𓎟 = "Senhor" (𓎟𓇿𓇿 = Senhor das Duas Terras). DEPOIS = "todo/cada" (𓊹𓎟 = todo deus).', nemesTip:'Antes manda ("Senhor"), depois inclui ("Todo")!', glyphs:['V30','N17','R8'], compounds:[21,22] },
+                    { id:'u3l10', icon:'𓉐', title:'Exame da Unidade 3: Maestria em Biliterais', src:'Revisão • Unidade 3', brief:'Revise todos os biliterais essenciais e os complementos fonéticos.', nemesTip:'Você já lê combinações de 2 sons com facilidade!', glyphs:['O1','V30','D28','G39','Y5','U6','N17','D4'], compounds:[5,21,22,25] }
+                ]
+            },
+            {
+                id: 4, title: 'Unidade 4 — Triliterais de Poder & Ideogramas',
+                desc: 'Domine os grandes emblemas de 3 consoantes e o uso do traço vertical (Z1).',
+                lessons: [
+                    { id:'u4l1', icon:'𓋹', title:'A Grande Tríade (ꜥnḫ, ḏd, wꜣs)', src:'Templos & Estelas', brief:'Os três triliterais mais famosos juntos: 𓋹 Vida (Ankh), 𓊽 Estabilidade (Djed) e 𓌀 Poder (Was).', nemesTip:'O combo definitivo de bênçãos reais: 𓋹𓊽𓌀!', glyphs:['S34','R11','S40'], compounds:[7] },
+                    { id:'u4l2', icon:'𓆄', title:'Verdade, Paz e Perfeição (mꜣꜥt, ḥtp, nfr)', src:'Collier & Manley §12', brief:'Estude 𓆄 (Maat — verdade/equilíbrio), 𓊵 (ḥtp — paz/oferenda) e 𓄤 (nfr — bom/belo/perfeito).', nemesTip:'"Em Hotep" (𓅓𓊵𓏏𓊪) vem exatamente deste sinal 𓊵!', glyphs:['H6','R4','F35'], compounds:[2,35] },
+                    { id:'u4l3', icon:'𓊹', title:'O Sagrado e a Transformação (nṯr, ḫpr, dwꜣ)', src:'Gardiner • Triliterais', brief:'Conheça 𓊹 (nṯr = deus/divino), 𓆣 (ḫpr = tornar-se/Khepri) e 𓇼 (dwꜣ = adorar/estrela).', nemesTip:'O escaravelho 𓆣 simbolizava o sol renascendo toda manhã!', glyphs:['R8','L1','N14'] },
+                    { id:'u4l4', icon:'𓄊', title:'Autoridade e Liderança (wsr, ḥqꜣ, stp, šms)', src:'Títulos Reais', brief:'Triliterais de comando: 𓄊 (wsr = poderoso), 𓋾 (ḥqꜣ = governar), 𓍉 (stp = escolhido) e 𓌞 (šms = seguir).', nemesTip:'Ramsés II adorava usar 𓄊 e 𓍉 no próprio nome!', glyphs:['F12','S38','U21','T18'] },
+                    { id:'u4l5', icon:'𓊤', title:'Voz, Audição e Abundância (ḫrw, sḏm, ꜥšꜣ)', src:'Collier & Manley §14', brief:'Aprenda 𓊤 (ḫrw = voz), 𓄔 (sḏm = ouvir) e 𓆈 (ꜥšꜣ = muitos/numeroso).', nemesTip:'A lagartixa 𓆈 virou "muitos" porque havia milhares no deserto!', glyphs:['P8','F21','I1'] },
+                    { id:'u4l6', icon:'𓏤', title:'Ideogramas e o Traço Vertical (Z1)', src:'Collier & Manley §13', brief:'O traço 𓏤 avisa que o sinal anterior representa literalmente o objeto desenhado (ex: 𓉐𓏤 = casa, 𓄣𓏤 = coração).', nemesTip:'Um tracinho muda um som em um objeto real!', glyphs:['Z1','O1','F34','D21'] },
+                    { id:'u4l7', icon:'𓊡', title:'Sopro de Vida e Bênçãos (ꜥnḫ wḏꜣ snb)', src:'Collier & Manley §26', brief:'Combine triliterais em bênçãos reais: 𓋹𓍑𓋴 (Vida, Prosperidade, Saúde) e 𓊡𓈖𓋹 (Sopro da Vida).', nemesTip:'Essas fórmulas aparecem em quase todo templo do Egito!', glyphs:['S34','P5','N35','S29'], compounds:[0,36,40] },
+                    { id:'u4l8', icon:'𓋞', title:'Ouro, Sagrado e Incenso (nbw, ḏsr, snṯr)', src:'Vocabulário Ritual', brief:'Estude 𓋞 (ouro), 𓂦 (sagrado/sublime), 𓊸 (incenso) e 𓋳 (linho puro).', nemesTip:'Incenso em egípcio (s-nṯr) significa "aquilo que torna divino"!', glyphs:['S12','D45','R7','S28'], compounds:[39] },
+                    { id:'u4l9', icon:'𓈌', title:'Horizonte e Montanha (ꜣḫt, ḏw)', src:'Gardiner • Cat. N', brief:'Explore 𓈌 (horizonte — sol entre montanhas), 𓈋 (montanha) e 𓇳 (disco solar).', nemesTip:'O horizonte 𓈌 era o portal mágico do nascer do sol!', glyphs:['N27','N26','N5','N1'] },
+                    { id:'u4l10', icon:'𓆄', title:'Exame da Unidade 4: Triliterais de Poder', src:'Revisão • Unidade 4', brief:'Revisão completa dos triliterais sagrados e ideogramas essenciais.', nemesTip:'A Pena de Maat aprova seu progresso!', glyphs:['S34','F35','R4','H6','R8','L1','R11','S40'], compounds:[0,2,7,35] }
+                ]
+            },
+            {
+                id: 5, title: 'Unidade 5 — Determinativos, Feminino e Plural',
+                desc: 'Entenda sinais mudos no fim das palavras, concordância de gênero e número.',
+                lessons: [
+                    { id:'u5l1', icon:'𓀀', title:'Pessoas e Divindades (𓀀, 𓁐, 𓀭, 𓆗)', src:'Collier & Manley §6', brief:'Determinativos são mudos no fim das palavras: 𓀀 homem, 𓁐 mulher, 𓀭 deus masculino e 𓆗 deusa/cobra.', nemesTip:'Eles ajudam o olho, mas ficam mudinhos na boca!', glyphs:['A1','B1','A40','I12'] },
+                    { id:'u5l2', icon:'𓂻', title:'Movimento e Ações (𓂻, 𓂼, 𓀁, 𓀜)', src:'Gardiner • Cats. A & D', brief:'𓂻 indica avançar, 𓂼 recuar, 𓀁 fala/mente/comida e 𓀜 força/esforço físico.', nemesTip:'Olhou para onde as perninhas vão? Já sabe se é "ir" ou "voltar"!', glyphs:['D54','D55','A2','A24'] },
+                    { id:'u5l3', icon:'𓏛', title:'Abstrato, Visão e Fogo (𓏛, 𓅪, 𓌳, 𓊮)', src:'Collier & Manley §6', brief:'O papiro 𓏛 marca ideias abstratas; o pardal 𓅪 marca pequeno/ruim; 𓌳 visão e 𓊮 fogo/calor.', nemesTip:'Coitado do pardal 𓅪 — virou símbolo de "pequeno ou ruim"!', glyphs:['Y1','G37','U1','Q7'] },
+                    { id:'u5l4', icon:'𓊖', title:'Lugares, Templos e Barcos (𓊖, 𓈉, 𓉗, 𓊛)', src:'Gardiner • Cats. N, O, P', brief:'Identifique 𓊖 (cidade/país), 𓈉 (deserto/estrangeiro), 𓉗 (templo) e 𓊛 (barco/navegação).', nemesTip:'A principal estrada do Egito era o Nilo — por isso o barco 𓊛 é tão comum!', glyphs:['O49','N25','O6','P1'] },
+                    { id:'u5l5', icon:'𓆰', title:'Natureza, Animais e Lua (𓆰, 𓄛, 𓇹, 𓇯)', src:'Gardiner • Cats. F, M, N', brief:'Reconheça 𓆰 (plantas), 𓄛 (mamíferos/couro), 𓇹 (lua/mês) e 𓇯 (céu).', nemesTip:'Cada detalhe da natureza egípcia virou categoria visual!', glyphs:['M2','F27','N11','N1'] },
+                    { id:'u5l6', icon:'𓏏', title:'O Feminino (-t) & Adjetivos', src:'Collier & Manley §9–10', brief:'Adjetivos vêm DEPOIS do substantivo e concordam em gênero usando -t (𓏏), como em nfrt (a bela) e snt (irmã).', nemesTip:'O adjetivo sempre copia o gênero do substantivo!', glyphs:['X1','F35','R8','B1'], compounds:[6,23,24,30] },
+                    { id:'u5l7', icon:'𓅱', title:'Plural (-w / 𓏥) e Dual (Repetição)', src:'Allen §4.6', brief:'O plural masculino usa -w (𓅱) e/ou três traços; o dual repete o sinal duas vezes, como 𓇿𓇿 (As Duas Terras).', nemesTip:'Dois sinais iguais lado a lado = número dual!', glyphs:['G43','N17','R8','Z1'], compounds:[21] },
+                    { id:'u5l8', icon:'𓉐', title:'Diferenciação por Determinativos', src:'Collier & Manley §7', brief:'Mesmos sons mudam de sentido pelo determinativo: 𓉐𓏤 é "casa", mas 𓉐𓂋𓂻 (com pernas) é o verbo "sair"!', nemesTip:'O determinativo é o "tira-teima" da escrita egípcia!', glyphs:['O1','D54','Z1','Y1'] },
+                    { id:'u5l9', icon:'𓎟', title:'Títulos Femininos e Masculinos', src:'Collier & Manley Cap. 2', brief:'Compare 𓅭𓇓 (Príncipe) com 𓅭𓏏𓇓 (Princesa) e 𓎟𓏏𓉐 (Senhora da Casa).', nemesTip:'"Senhora da Casa" era um título de enorme prestígio!', glyphs:['V30','X1','O1','G39'], compounds:[26,27,28] },
+                    { id:'u5l10', icon:'𓏛', title:'Exame da Unidade 5: Determinativos & Gênero', src:'Revisão • Unidade 5', brief:'Prove que você domina determinativos, feminino e plural!', nemesTip:'Metade do curso concluída! Você está voando!', glyphs:['A1','B1','D54','Y1','O49','N25','X1','G43'], compounds:[6,21,26,30] }
+                ]
+            },
+            {
+                id: 6, title: 'Unidade 6 — Pronomes (Sufixos, Dependentes e Independentes)',
+                desc: 'Domine a posse, sujeitos verbais, autoapresentação e genitivos.',
+                lessons: [
+                    { id:'u6l1', icon:'𓀀', title:'Pronomes Sufixos Singulares (=i, =k, =ṯ, =f, =s)', src:'Collier & Manley §36', brief:'Colados a nomes indicam posse (pr=f = casa dele); colados a verbos indicam o sujeito (sḏm=f = ele ouve).', nemesTip:'Eles grudam no final da palavra como ímãs!', glyphs:['A1','B1','V31','V13','I9','S29'] },
+                    { id:'u6l2', icon:'𓈖', title:'Pronomes Sufixos Plurais (=n, =ṯn, =sn)', src:'Allen §5.2', brief:'Para o plural usamos =n (nós/nosso), =ṯn (vocês/vosso) e =sn (eles/deles), geralmente acompanhados dos 3 traços de plural.', nemesTip:'Basta somar o som do singular com o "n" do plural!', glyphs:['N35','V13','S29','Z1'] },
+                    { id:'u6l3', icon:'𓇋', title:'Pronomes Independentes: ỉnk ("Eu sou...")', src:'Collier & Manley §49', brief:'Sem verbo "ser" no presente nominal, basta usar 𓇋𓈖𓎡𓀀 (ỉnk = Eu) + o título ou nome!', nemesTip:'"ỉnk sš" = Eu sou um escriba! Direto ao ponto!', glyphs:['M17','N35','V31','A1','Y3'], compounds:[38] },
+                    { id:'u6l4', icon:'𓈖', title:'Genitivo Direto e Indireto ("de")', src:'Collier & Manley §27', brief:'Genitivo direto junta dois nomes (𓅭𓇓 = Filho do Rei); indireto usa 𓈖 (n = "de", como 𓊡𓈖𓋹 = sopro da vida).', nemesTip:'Viu 𓈖 entre dois nomes? Quase sempre é "de"!', glyphs:['G39','M23','P5','N35','S34'], compounds:[27,28,36] },
+                    { id:'u6l5', icon:'𓇳', title:'Transposição Honorífica (Regra do Prestígio)', src:'Collier & Manley §22', brief:'Por reverência, deuses (𓊹, 𓇳) e o Rei (𓇓) são escritos ANTES, mas pronunciados depois!', nemesTip:'Em 𓇳𓅭 o Sol vem antes na pedra, mas lemos "Filho de Rá"!', glyphs:['N5','G39','R8','U36','M23'], compounds:[3,25] },
+                    { id:'u6l6', icon:'𓁷', title:'Preposições com Pronomes (ḥr=f, mỉ=f, n=f)', src:'Collier & Manley §37', brief:'Pronomes sufixos também grudam em preposições: n=f ("para ele"), m=s ("nela"), ḥr=k ("sobre você").', nemesTip:'É o mesmo pronome sufixo trabalhando em dobro!', glyphs:['D2','W19','N35','I9'] },
+                    { id:'u6l7', icon:'𓂋', title:'Posse com Corpo e Casa (rn=f, ỉb=i, pr=k)', src:'Collier & Manley §36', brief:'Combine 𓂋𓈖 (nome), 𓄣 (coração) e 𓉐 (casa) com sufixos possessivos.', nemesTip:'"ỉb=i" = meu coração!', glyphs:['D21','N35','F34','O1','I9'], compounds:[31,32] },
+                    { id:'u6l8', icon:'𓊵', title:'Pronomes Dependentes & Objeto Direto', src:'Allen §5.3', brief:'Enquanto o sufixo faz o sujeito, os pronomes dependentes (wỉ, tw, sw, sy) atuam como objeto direto ("me, te, o, a").', nemesTip:'Exemplo: "mꜣꜣ=f sw" = Ele O vê!', glyphs:['G43','X1','S29','U1'] },
+                    { id:'u6l9', icon:'𓅓', title:'Saudações e Paz (m ḥtp)', src:'Collier & Manley Cap. 3', brief:'Domine 𓅓𓊵𓏏𓊪 (m ḥtp = em paz) e como usar pronomes em cumprimentos.', nemesTip:'É daqui que vem o meu "Em Hotep!" no chat!', glyphs:['G17','R4','X1','Q3'], compounds:[35] },
+                    { id:'u6l10', icon:'𓀀', title:'Exame da Unidade 6: Pronomes & Conexões', src:'Revisão • Unidade 6', brief:'Consolide sufixos, independentes, genitivos e transposição honorífica.', nemesTip:'Agora você já constrói frases pessoais completas!', glyphs:['A1','I9','S29','V31','M17','N35','D2','W19'], compounds:[3,25,35,36,38] }
+                ]
+            },
+            {
+                id: 7, title: 'Unidade 7 — O Panteão Egípcio',
+                desc: 'Reconheça os grandes deuses do Egito: Rá, Ísis, Osíris, Hórus, Anúbis, Maat, Thoth, Khnum, Sobek e Amon.',
+                lessons: [
+                    { id:'u7l1', icon:'𓁚', title:'Os Deuses Solares (Rá, Rá-Harakhty, Khepri)', src:'Gardiner • Cat. C', brief:'Conheça o ciclo do sol: 𓆣 Khepri (manhã), 𓁚/𓇳 Rá (meio-dia) e 𓁛 Rá-Harakhty (falcão solar).', nemesTip:'O sol mudava de nome conforme a hora do dia!', glyphs:['C1','C2','N5','L1'] },
+                    { id:'u7l2', icon:'𓁹', title:'Osíris e Ísis (ꜣsỉr & ꜣst)', src:'Collier & Manley Cap. 3', brief:'Leia 𓁹𓊨𓀭 (Osíris, Senhor do Além) e 𓊨𓏏𓁐 (Ísis, a grande Deusa Mãe).', nemesTip:'Repare que ambos compartilham o trono 𓊨!', glyphs:['D4','Q1','A40','B1'], compounds:[16,17] },
+                    { id:'u7l3', icon:'𓅃', title:'Hórus e o Olho Udjat (ḥr & wḏꜣt)', src:'Simbologia Divina', brief:'𓅃 Hórus é o falcão protetor da realeza; seu Olho 𓂀 (Udjat) simboliza cura e integridade.', nemesTip:'O Olho de Hórus era o amuleto de proteção número 1!', glyphs:['G5','D10','C2','S38'] },
+                    { id:'u7l4', icon:'𓃢', title:'Anúbis, Guardião das Necrópoles (ỉnpw)', src:'Livro dos Mortos', brief:'Representado como chacal 𓃢 ou deus com cabeça de chacal 𓁟, Anúbis guia os mortos até a balança.', nemesTip:'Anúbis nunca tira folga na guarda das tumbas!', glyphs:['E15','C6','N26','D45'], compounds:[19,39] },
+                    { id:'u7l5', icon:'𓁧', title:'Maat: Verdade, Justiça e Equilíbrio', src:'Liturgia Real', brief:'A deusa 𓁧 Maat e sua pena 𓆄 representam a ordem cósmica contra a qual o coração era pesado.', nemesTip:'Mantenha o coração leve como a pena 𓆄!', glyphs:['C10','H6','F34','P8'], compounds:[2] },
+                    { id:'u7l6', icon:'𓅝', title:'Thoth, Senhor da Escrita (ḏḥwty)', src:'Tradição dos Escribas', brief:'O deus-íbis 𓅝 Thoth inventou os hieróglifos, a matemática e protege todos os escribas 𓏞.', nemesTip:'Thoth é o padroeiro oficial de quem estuda no Kemet Studio!', glyphs:['G26','Y3','Y1','N11'] },
+                    { id:'u7l7', icon:'𓁝', title:'Ptah e Khnum: Os Deuses Criadores', src:'Mitologia Egípcia', brief:'𓊪𓏏𓎛 Ptah criou o mundo pela palavra; 𓁝 Khnum (cabeça de carneiro) molda os humanos no torno de oleiro.', nemesTip:'Arte e palavra juntas na criação do mundo!', glyphs:['C4','Q3','V28','A40'], compounds:[20] },
+                    { id:'u7l8', icon:'𓆊', title:'Sobek e Seth: Força e Natureza', src:'Panteão Egípcio II', brief:'𓆊 Sobek é o deus-crocodilo das águas férteis; 𓁠 Seth é o senhor das tempestades e do deserto.', nemesTip:'Respeito total ao crocodilo do Nilo!', glyphs:['I3','C7','N35A','N25'] },
+                    { id:'u7l9', icon:'𓁩', title:'Amon, Rei dos Deuses em Tebas (ỉmn)', src:'Reino Novo', brief:'𓁩 Amon ("O Oculto") tornou-se o grande deus imperial em Karnak e Luxor.', nemesTip:'O nome de Tutancâmon traz 𓇋𓏠𓈖 (Amon) bem no coração!', glyphs:['C12','Y5','M17','N35'], compounds:[18,8] },
+                    { id:'u7l10', icon:'𓊹', title:'Exame da Unidade 7: O Panteão Completo', src:'Revisão • Unidade 7', brief:'Teste seu reconhecimento de todos os grandes deuses do Egito Antigo.', nemesTip:'Os deuses do Nilo estão aplaudindo!', glyphs:['C1','G5','E15','C10','G26','C4','I3','C12'], compounds:[16,17,18,19,20] }
+                ]
+            },
+            {
+                id: 8, title: 'Unidade 8 — Verbos, Tempos e Regra de Gunn',
+                desc: 'Domine Presente (sḏm=f), Passado (sḏm.n=f), Futuro, Imperativo e a inversão de Gunn.',
+                lessons: [
+                    { id:'u8l1', icon:'𓄔', title:'O Verbo-Modelo sḏm (Ouvir) & Presente', src:'Collier & Manley §30', brief:'Na gramática egípcia, 𓄔𓅓 (sḏm = ouvir) é o modelo padrão. Sem infixo, sḏm=f significa "ele ouve".', nemesTip:'Aprendeu sḏm, aprendeu 80% dos verbos egípcios!', glyphs:['F21','G17','I9','S29'] },
+                    { id:'u8l2', icon:'𓈖', title:'O Passado Narrativo (sḏm.n=f)', src:'Collier & Manley §33', brief:'Basta inserir a onda de água 𓈖 (.n) entre o verbo e o sujeito: sḏm.n=f = "ele ouviu"!', nemesTip:'Uma ondinha 𓈖 no meio e a ação vai para o passado!', glyphs:['F21','N35','I9','A1'] },
+                    { id:'u8l3', icon:'𓂞', title:'Verbos de Ação (jrj, rḏj, ḏd, mꜣꜣ)', src:'Collier & Manley §31', brief:'Quatro verbos essenciais: 𓁹 jrj (fazer), 𓂞 rḏj (dar), 𓆓𓂧 ḏd (dizer) e 𓌳𓁹 mꜣꜣ (ver).', nemesTip:'Em biografias de tumbas sempre aparece "jr.n=i" ("Eu fiz...")!', glyphs:['D4','D37','I10','U1'] },
+                    { id:'u8l4', icon:'𓈝', title:'Verbos de Movimento (šm, prj, ꜥq)', src:'Allen • Movimento', brief:'Verbos de movimento terminam com 𓂻: 𓈝 šm (caminhar), 𓉐𓂋𓂻 prj (sair) e 𓂝𓈎𓂻 ꜥq (entrar).', nemesTip:'Tem 𓂻 no final? Alguém está andando por aí!', glyphs:['N40','O1','D54','D55'] },
+                    { id:'u8l5', icon:'𓌸', title:'Sentimento e Saber (mrj, rḫ, gmj)', src:'Vocabulário Verbal', brief:'Aprenda 𓌸 mrj (amar), 𓂋𓐍𓏛 rḫ (saber/conhecer) e 𓅠 gmj (encontrar/descobrir).', nemesTip:'O rolo 𓏛 em rḫ mostra que "saber" é uma ação mental!', glyphs:['U6','Aa1','Y1','G28'] },
+                    { id:'u8l6', icon:'𓂋', title:'Futuro (ỉw=i r sḏm) & Contínuo (ḥr)', src:'Collier & Manley §42/55', brief:'Preposição 𓁷 (ḥr) indica ação contínua ("estou ouvindo"); 𓂋 (r) indica futuro ("vou ouvir").', nemesTip:'ḥr = agora; r = rumo ao futuro!', glyphs:['D2','D21','F21','M17'] },
+                    { id:'u8l7', icon:'𓂜', title:'Regra de Gunn: Passado Negativo (n sḏm=f)', src:'Collier & Manley §39a', brief:'Com a negação 𓂜 (n), a forma SEM .n nega o PASSADO: "n sḏm=f" = "Ele NÃO ouviu"!', nemesTip:'A famosa inversão de Gunn: sem .n junto de 𓂜 = Passado!', glyphs:['D35','F21','D4','D37'] },
+                    { id:'u8l8', icon:'𓂜', title:'Regra de Gunn: Presente Negativo (n sḏm.n=f)', src:'Collier & Manley §39b', brief:'Já 𓂜 + forma COM .n nega o PRESENTE ou capacidade: "n sḏm.n=f" = "Ele não ouve / não consegue ouvir"!', nemesTip:'Com .n junto de 𓂜 = Presente! Agora você não cai nessa pegadinha!', glyphs:['D35','N35','U1','Aa1'] },
+                    { id:'u8l9', icon:'𓏞', title:'O Imperativo e a Negação do Futuro (nn)', src:'Collier & Manley §58', brief:'O imperativo usa a raiz pura (sḏm! = Ouça!). Já nn (𓂜𓈖) nega o futuro ou existência ("não haverá").', nemesTip:'Use a aba "Verbos & Tempos" para testar os 20 verbos ao vivo!', glyphs:['Y3','D35','N35','E34'] },
+                    { id:'u8l10', icon:'𓄔', title:'Exame da Unidade 8: Verbos & Gunn', src:'Revisão • Unidade 8', brief:'Prove seu domínio da conjugação e da Regra de Gunn!', nemesTip:'Você já conjuga como um escriba da 12ª Dinastia!', glyphs:['F21','D35','N35','D4','D37','N40','U6','D2'] }
+                ]
+            },
+            {
+                id: 9, title: 'Unidade 9 — Realeza, Coroas, Calendário e Cartuchos Célebres',
+                desc: 'Leia números até 1 milhão, datas de reinado e os cartuchos dos maiores faraós.',
+                lessons: [
+                    { id:'u9l1', icon:'𓋖', title:'As Coroas do Egito (Branca, Vermelha e Dupla)', src:'Collier & Manley §17', brief:'𓋑 Coroa Branca (Alto Egito/Sul), 𓋔 Coroa Vermelha (Baixo Egito/Norte) e 𓋖 Coroa Dupla (Egito Unificado).', nemesTip:'Eu sou o toucado Nemes, mas a Coroa Dupla impõe respeito!', glyphs:['S1','S3','S5','V10'] },
+                    { id:'u9l2', icon:'𓇓', title:'Títulos Reais (nsw-bỉty & zꜣ Rꜥ)', src:'Collier & Manley §17', brief:'𓇓𓆤 (Rei do Alto e Baixo Egito) precede o nome de trono; 𓇳𓅭 (Filho de Rá) precede o nome de nascimento.', nemesTip:'Viu esses títulos? O cartucho vem logo depois!', glyphs:['M23','L2','N5','G39'], compounds:[3,4] },
+                    { id:'u9l3', icon:'𓏤', title:'Numerais: 1, 10, 100 e 1.000', src:'Gardiner • Numerais', brief:'Sistema decimal aditivo: 𓏤 (1), 𓎆 (10), 𓍢 (100) e 𓆼 (1.000 — flor de lótus).', nemesTip:'Desenhou três 𓎆? Já dá 30!', glyphs:['Z1','V20','V1','M12'] },
+                    { id:'u9l4', icon:'𓁨', title:'Grandes Números (10.000 a 1.000.000)', src:'Gardiner • Numerais II', brief:'𓂭 (10.000 — dedo), 𓆐 (100.000 — girino) e 𓁨 (1.000.000 — deus Heh, eternidade).', nemesTip:'O girino 𓆐 vale 100 mil porque eles se multiplicavam aos montes no Nilo!', glyphs:['D50','I8','C11','M12'] },
+                    { id:'u9l5', icon:'𓆳', title:'Calendário e Datas de Reinado (rnpt, ꜣbd, hrw)', src:'Collier & Manley §19', brief:'As datas reais usavam 𓆳 (rnpt = ano), 𓇹 (ꜣbd = mês) e 𓇳 (hrw = dia), divididos nas estações Akhet, Peret e Shemu.', nemesTip:'Cada novo Faraó zerava a contagem para o Ano 1!', glyphs:['M4','N11','N5','Z1'] },
+                    { id:'u9l6', icon:'𓇳', title:'Cartucho de Hatshepsut (Maatkare)', src:'18ª Dinastia', brief:'A grande rainha-faraó adotou 𓇳𓆄𓂓 (Maat-ka-Rá = "Verdade é o Ka de Rá").', nemesTip:'Lembre da transposição honorífica: Rá (𓇳) é lido por último!', glyphs:['N5','H6','D28','V10'], compounds:[9] },
+                    { id:'u9l7', icon:'𓏠', title:'Cartucho de Tutmés III & Amenhotep III', src:'18ª Dinastia', brief:'Leia 𓇳𓏠𓆣 (Menkheperre — Tutmés III) e 𓇳𓎟𓆄 (Nebmaatre — Amenhotep III).', nemesTip:'Dois dos nomes mais gravados em escaravelhos da história!', glyphs:['N5','Y5','L1','V30'], compounds:[10,12] },
+                    { id:'u9l8', icon:'𓋹', title:'Cartucho de Tutancâmon (Tut-ankh-Amon)', src:'18ª Dinastia', brief:'O nome mais célebre da arqueologia: 𓇋𓏠𓈖𓏏𓅱𓏏𓋹 ("Imagem Viva de Amon").', nemesTip:'A máscara de ouro dele usa um toucado Nemes igualzinho a mim! 😎', glyphs:['M17','Y5','N35','S34'], compounds:[8] },
+                    { id:'u9l9', icon:'𓄊', title:'Cartuchos de Ramsés II & Cleópatra', src:'19ª Dinastia & Ptolemaico', brief:'Compare 𓇳𓄊𓆄𓍉𓈖 (Ramsés II) com o cartucho de Cleópatra, chave de Champollion para decifrar a escrita!', nemesTip:'Cleópatra foi a peça-chave na Pedra de Roseta!', glyphs:['F12','U21','N29','Q3'], compounds:[11,13] },
+                    { id:'u9l10', icon:'𓍷', title:'Exame da Unidade 9: Realeza & Cartuchos', src:'Revisão • Unidade 9', brief:'Teste sua habilidade de ler grandes números e cartuchos reais célebres.', nemesTip:'Agora você lê cartuchos em qualquer museu do mundo!', glyphs:['S5','V10','M12','C11','M4','N5','F12','S34'], compounds:[8,9,10,11,12,13] }
+                ]
+            },
+            {
+                id: 10, title: 'Unidade 10 — Leitura de Monumentos, Estelas e Fórmulas Funerárias',
+                desc: 'Integre todo o curso lendo fórmulas reais de estelas (BM EA 562, BM EA 162, Apelo aos Vivos e Oferenda de Maat).',
+                lessons: [
+                    { id:'u10l1', icon:'𓊵', title:'A Fórmula de Oferenda (ḥtp-dỉ-nsw)', src:'Collier & Manley §26', brief:'"Uma oferenda que o rei dá" (𓊵𓏙𓇓) abre quase todas as estelas funerárias do Egito.', nemesTip:'Aprendeu isso, você lê a primeira linha de 80% das estelas!', glyphs:['R4','X8','M23','P8'], compounds:[1,41] },
+                    { id:'u10l2', icon:'𓏐', title:'Estela BM EA 562: A Mesa de Oferendas', src:'British Museum • EA 562', brief:'Leia a lista clássica: mil pães (𓏐), mil cervejas (𓏊), mil bois (𓃾), mil aves (𓅿), incenso (𓊸) e linho (𓋳).', nemesTip:'Com 𓆼 (1.000) na frente, ninguém passa fome no Além!', glyphs:['M12','X2','W22','F1','H1','R7'], compounds:[37,41] },
+                    { id:'u10l3', icon:'𓁹', title:'Estela BM EA 162: Invocação a Osíris', src:'British Museum • EA 162', brief:'Combine a fórmula de oferenda com 𓁹𓊨𓀭 (Osíris), 𓊹𓉻 (Grande Deus) e 𓎟 (Senhor).', nemesTip:'Você está lendo monumentos reais do Museu Britânico!', glyphs:['D4','Q1','R8','O29','V30'], compounds:[1,16,24] },
+                    { id:'u10l4', icon:'𓊤', title:'O Apelo aos Vivos (prt-ḫrw)', src:'Collier & Manley Cap. 6', brief:'As estelas pedem aos passantes: "Ó vós que viveis sobre a terra, dizei uma oferenda de voz (𓉐𓂋𓏏𓊤)!"', nemesTip:'Só de ler em voz alta, a oferenda se tornava real!', glyphs:['O1','D21','X1','P8'], compounds:[41] },
+                    { id:'u10l5', icon:'𓊡', title:'O Doce Sopro da Vida (ṯꜣw n ꜥnḫ)', src:'Collier & Manley Ex. 7.8', brief:'Estude o desejo poético de receber 𓊡𓈖𓋹 ("o sopro da vida") e viver eternamente como Rá.', nemesTip:'Uma das expressões mais bonitas da literatura egípcia!', glyphs:['P5','N35','S34','W19','N5'], compounds:[36,40] },
+                    { id:'u10l6', icon:'𓇾', title:'A Terra Sagrada e o Guardião Anúbis', src:'Sarcófagos do Reino Médio', brief:'Leia inscrições protetoras invocando 𓃢 Anúbis sobre sua montanha e 𓇾𓂦 (A Terra Sagrada).', nemesTip:'Proteção dupla para a jornada eterna!', glyphs:['E15','N17','D45','D10'], compounds:[19,39] },
+                    { id:'u10l7', icon:'𓆄', title:'A Oferenda de Maat nos Templos', src:'Liturgia Real', brief:'O ritual supremo do Faraó era oferecer a pequena estátua de 𓆄 Maat aos deuses, garantindo ordem e justiça.', nemesTip:'Os textos dizem que os próprios deuses se alimentam de Maat!', glyphs:['H6','D37','R8','C10'], compounds:[2,23] },
+                    { id:'u10l8', icon:'𓋹', title:'Bênçãos Eternas em Obeliscos', src:'Inscrições Reais', brief:'Consolide 𓋹𓍑𓋴 (Vida, Prosperidade, Saúde), 𓋹𓊽𓌀 (Vida, Estabilidade, Poder) e 𓏙𓋹𓏇𓇳.', nemesTip:'Agora você lê qualquer obelisco como se fosse placa de rua!', glyphs:['S34','R11','S40','X8','W19'], compounds:[0,7,40] },
+                    { id:'u10l9', icon:'𓏞', title:'Medu Netjer — As Palavras dos Deuses', src:'Tradição dos Escribas', brief:'Os egípcios chamavam sua escrita de Medu Netjer ("Palavras dos Deuses"), guardada pelo escriba 𓏞 sob a proteção de 𓅝 Thoth.', nemesTip:'Você faz parte de uma linhagem com mais de 5 mil anos!', glyphs:['Y3','R8','G26','Y1'], compounds:[38] },
+                    { id:'u10l10', icon:'𓆄', title:'Grande Consagração do Escriba (Lição 100)', src:'Maestria Kemet Studio', brief:'Parabéns por chegar à centésima lição! Vença este desafio final para concluir a trajetória e desbloquear o Modo Livre permanentemente!', nemesTip:'Em Hotep, Mestre Escriba! A Pena de Maat brilha por você hoje! 🏆', glyphs:['H6','S34','R11','S40','R8','Y3','N5','V10'], compounds:[0,1,2,7,14,35] }
+                ]
+            }
+        ];
+
+        // ==================== 5. ESTADO GLOBAL & LOCALSTORAGE ====================
+        const DEFAULT_STATE = {
+            xp: 0,
+            streak: 1,
+            hearts: 4,
+            done: [],
+            freeMode: false,
+            completedOnce: false,
+            scribeName: ''
+        };
+
+        let state = Object.assign({}, DEFAULT_STATE);
+        try {
+            const saved = localStorage.getItem('kemet_studio_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === 'object') {
+                    state = Object.assign({}, DEFAULT_STATE, parsed);
+                    if (!Array.isArray(state.done)) state.done = [];
+                }
+            }
+        } catch (e) {
+            state = Object.assign({}, DEFAULT_STATE);
+        }
+
+        if (!state.scribeName) {
+            const legacyName = safeGetStorage('kemet_user_name', '');
+            if (legacyName) state.scribeName = legacyName;
+        }
+
+        let currentTheme = safeGetStorage('kemet_theme', 'light');
+        if (currentTheme !== 'dark' && currentTheme !== 'light') currentTheme = 'light';
+
+        let builderTokens = [];
+        let builderCartouche = false;
+        let builderVertical = false;
+        let selectedVerbIdx = 0;
+        let selectedPronounIdx = 0;
+        let inspectedGlyphObj = null;
+        let libraryMode = 'glyphs'; // 'glyphs' | 'compounds'
+
+        // Estado da Lição / Quiz
+        let activeLesson = null;
+        let activeUnit = null;
+        let activeQuestions = [];
+        let currentQIdx = 0;
+        let quizLocked = false;
+        let quizScore = 0;
+
+        // Estado do Nemes
+        let nemesOpen = false;
+        let nemesGreeted = false;
+        let nemesMood = 'happy';
+        let nemesApiKey = safeGetStorage('kemet_gemini_key', '');
+        let nemesHistory = [];
+
+        function getTotalLessons() {
+            return UNITS.reduce((sum, u) => sum + u.lessons.length, 0);
+        }
+
+        function getAllLessonsFlat() {
+            const list = [];
+            UNITS.forEach(u => u.lessons.forEach(l => list.push({ unit: u, lesson: l })));
+            return list;
+        }
+
+        function saveState() {
+            const total = getTotalLessons();
+            if (state.done.length >= total) state.completedOnce = true;
+            if (!state.completedOnce) state.freeMode = false;
+            safeSetStorage('kemet_studio_state', JSON.stringify(state));
+            safeSetStorage('kemet_user_name', state.scribeName || '');
+            syncUI();
+        }
+
+        // ==================== 6. TEMA CLARO / ESCURO ====================
+        function applyTheme(theme) {
+            currentTheme = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            safeSetStorage('kemet_theme', currentTheme);
+
+            const isDark = currentTheme === 'dark';
+            document.querySelectorAll('.theme-icon').forEach(el => {
+                el.textContent = isDark ? '☀️' : '🌙';
+            });
+            document.querySelectorAll('.theme-label').forEach(el => {
+                el.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+            });
+        }
+
+        function toggleTheme() {
+            applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        }
+
+        // ==================== 7. SINCRONIZAÇÃO DE INTERFACE ====================
+        function syncUI() {
+            const total = getTotalLessons();
+            const doneCount = state.done.length;
+            const pct = Math.round((doneCount / total) * 100);
+
+            document.getElementById('hudXp').textContent = state.xp;
+            document.getElementById('hudStreak').textContent = state.streak;
+            document.getElementById('hudHearts').textContent = state.hearts;
+            document.getElementById('modalHearts').textContent = state.hearts;
+
+            document.getElementById('overallProgressText').textContent = `${doneCount} / ${total} lições (${pct}%)`;
+            document.getElementById('overallProgressBar').style.width = pct + '%';
+
+            const fmText = state.completedOnce
+                ? (state.freeMode ? '🔓 Modo Livre: ATIVO' : '🔓 Modo Livre: OFF')
+                : `🔒 Modo Livre (${doneCount}/${total})`;
+            document.getElementById('headerFreeModeBtn').textContent = state.completedOnce
+                ? (state.freeMode ? '🔓 Livre: ON' : '🔓 Livre: OFF')
+                : '🔒 Modo Livre';
+            document.getElementById('trilhaFreeModeBtn').textContent = fmText;
+
+            document.getElementById('welcomeLessons').textContent = `${doneCount} / ${total}`;
+            document.getElementById('welcomeXp').textContent = `${state.xp} XP`;
+            document.getElementById('welcomeStreak').textContent = `${state.streak} ${state.streak === 1 ? 'dia' : 'dias'}`;
+
+            const nameInput = document.getElementById('scribeNameInput');
+            if (document.activeElement !== nameInput) {
+                nameInput.value = state.scribeName || '';
+            }
+
+            document.getElementById('welcomeStartBtn').textContent = doneCount > 0 ? 'Continuar Jornada →' : 'Iniciar Jornada →';
+            document.getElementById('headerSubtitle').textContent = state.scribeName
+                ? `Escriba: ${state.scribeName} • Editar`
+                : 'Escriba • Clique para definir nome';
+        }
+
+        function enterStudio() {
+            const val = (document.getElementById('scribeNameInput').value || '').trim();
+            state.scribeName = val;
+            saveState();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            if (val) showToast(`Em Hotep, ${val}! Boa jornada!`);
+        }
+
+        function openWelcomeScreen() {
+            syncUI();
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+        }
+
+        function handleFreeModeToggle() {
+            const total = getTotalLessons();
+            const remaining = Math.max(0, total - state.done.length);
+            if (!state.completedOnce) {
+                showToast(`Faltam ${remaining} de ${total} lições para desbloquear o Modo Livre!`);
+                return;
+            }
+            state.freeMode = !state.freeMode;
+            saveState();
+            renderUnits();
+            showToast(state.freeMode ? '🔓 Modo Livre ativado! Todas as 100 lições abertas.' : 'Modo Livre desativado.');
+        }
+
+        function refillHearts() {
+            state.hearts = 4;
+            saveState();
+            showToast('❤️ Vidas recarregadas! (4/4)');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === tabName;
+                if (active) {
+                    btn.style.backgroundColor = 'var(--lapis)';
+                    btn.style.color = currentTheme === 'dark' ? '#0B1120' : '#FFFFFF';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-muted)';
+                }
+            });
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                const show = panel.id === 'tab-' + tabName;
+                panel.classList.toggle('hidden', !show);
+                panel.classList.toggle('block', show);
+            });
+        }
+
+        // ==================== 8. RENDERIZAÇÃO DA TRILHA (100 LIÇÕES) ====================
+        function isLessonUnlocked(flatIndex, lessonId) {
+            if (state.freeMode && state.completedOnce) return true;
+            if (flatIndex === 0) return true;
+            if (state.done.includes(lessonId)) return true;
+            const flat = getAllLessonsFlat();
+            const prevId = flat[flatIndex - 1].lesson.id;
+            return state.done.includes(prevId);
+        }
+
+        function renderUnits() {
+            const container = document.getElementById('unitsContainer');
+            container.innerHTML = '';
+            let flatIndex = 0;
+
+            UNITS.forEach(unit => {
+                const unitDone = unit.lessons.filter(l => state.done.includes(l.id)).length;
+                const card = document.createElement('div');
+                card.className = 'theme-card rounded-2xl p-5';
+
+                let html = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold">${esc(unit.title)}</h3>
+                            <p class="text-xs text-muted">${esc(unit.desc)}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold"
+                              style="background-color: var(--lapis-soft); color: var(--lapis);">
+                            ${unitDone} / ${unit.lessons.length}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                `;
+
+                unit.lessons.forEach((lesson, idx) => {
+                    const done = state.done.includes(lesson.id);
+                    const unlocked = isLessonUnlocked(flatIndex, lesson.id);
+                    const num = flatIndex + 1;
+                    flatIndex++;
+
+                    const borderStyle = done
+                        ? 'border-color: var(--success);'
+                        : (unlocked ? 'border-color: var(--border-color);' : 'border-color: var(--border-color); opacity: 0.58;');
+
+                    html += `
+                        <button type="button" data-lesson-id="${esc(lesson.id)}" data-unlocked="${unlocked ? '1' : '0'}"
+                            class="lesson-card-btn flex items-center gap-3 p-3 rounded-xl theme-subtle text-left transition ${unlocked ? 'cursor-pointer hover:scale-[1.01]' : 'cursor-not-allowed'}"
+                            style="${borderStyle}">
+                            <div class="hiero w-11 h-11 rounded-xl theme-card flex items-center justify-center text-2xl text-lapis shrink-0">
+                                ${unlocked ? esc(lesson.icon) : '🔒'}
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-[10px] font-extrabold uppercase tracking-wider text-muted">Lição ${num} • ${esc(lesson.src)}</div>
+                                <div class="text-xs font-extrabold truncate">${esc(lesson.title)}</div>
+                            </div>
+                            <div class="text-sm shrink-0">${done ? '✅' : (unlocked ? '→' : '🔒')}</div>
+                        </button>
+                    `;
+                });
+
+                html += '</div>';
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+
+            container.querySelectorAll('.lesson-card-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-lesson-id');
+                    const unlocked = btn.getAttribute('data-unlocked') === '1';
+                    if (!unlocked) {
+                        showToast('Conclua a lição anterior para desbloquear esta!');
+                        return;
+                    }
+                    openLessonBriefing(id);
+                });
+            });
+        }
+
+        // ==================== 9. BRIEFING PRÉ-QUIZ & MOTOR DE QUIZ (8 QUESTÕES) ====================
+        function findLessonById(id) {
+            const flat = getAllLessonsFlat();
+            for (let i = 0; i < flat.length; i++) {
+                if (flat[i].lesson.id === id) return { unit: flat[i].unit, lesson: flat[i].lesson, index: i };
+            }
+            return null;
+        }
+
+        function openLessonBriefing(lessonId) {
+            const found = findLessonById(lessonId);
+            if (!found) return;
+            activeUnit = found.unit;
+            activeLesson = found.lesson;
+
+            document.getElementById('lessonOverlay').classList.remove('hidden');
+            document.getElementById('lessonModalTitle').textContent = activeLesson.title;
+            document.getElementById('lessonMasteryCounter').textContent = 'Preparação';
+            document.getElementById('lessonProgressFill').style.width = '0%';
+            document.getElementById('modalHearts').textContent = state.hearts;
+
+            const lessonGlyphs = (activeLesson.glyphs || [])
+                .map(code => GARDINER_MAP[code.toUpperCase()])
+                .filter(Boolean);
+
+            const lessonCompounds = (activeLesson.compounds || [])
+                .map(idx => COMPOUNDS[idx])
+                .filter(Boolean);
+
+            const body = document.getElementById('lessonModalBody');
+            body.innerHTML = `
+                <div class="space-y-5 animate-pop">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"
+                              style="background-color: var(--lapis-soft); color: var(--lapis);">
+                            Unidade ${activeUnit.id}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"
+                              style="background-color: var(--gold-soft); color: var(--gold);">
+                            📜 ${esc(activeLesson.src)}
+                        </span>
+                    </div>
+
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold mb-2">${esc(activeLesson.title)}</h2>
+                        <p class="text-sm leading-relaxed text-muted">${esc(activeLesson.brief)}</p>
+                    </div>
+
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-muted mb-2">
+                            Símbolos-chave da lição (clique para abrir a ficha):
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            ${lessonGlyphs.map(g => `
+                                <button type="button" data-inspect="${esc(g.glyph)}"
+                                    class="brief-glyph-btn p-3 rounded-xl theme-subtle text-center cursor-pointer hover:scale-[1.03] transition">
+                                    <div class="hiero text-3xl text-lapis mb-1">${esc(g.glyph)}</div>
+                                    <div class="text-xs font-extrabold text-gold">${esc(g.sound)}</div>
+                                    <div class="text-[11px] text-muted truncate">${esc(g.meaning)}</div>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    ${lessonCompounds.length > 0 ? `
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-wider text-muted mb-2">Expressões &amp; Leituras desta lição:</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${lessonCompounds.map(c => `
+                                    <div class="p-3 rounded-xl theme-subtle flex items-center gap-3">
+                                        <span class="hiero text-2xl text-lapis shrink-0">${esc(c.g)}</span>
+                                        <div class="min-w-0">
+                                            <div class="text-xs font-extrabold text-gold truncate">${esc(c.s)}</div>
+                                            <div class="text-xs font-semibold truncate">${esc(c.pt)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- Dica bem-humorada do Nemes -->
+                    <div class="p-3.5 rounded-2xl flex items-center gap-3" style="background-color: var(--gold-soft); border: 1px solid var(--border-color);">
+                        <div class="w-12 h-12 shrink-0">${renderNemesSVG('funny')}</div>
+                        <div class="text-xs leading-relaxed">
+                            <div class="font-extrabold text-gold mb-0.5">Dica do Nemes:</div>
+                            <div>"${esc(activeLesson.nemesTip)}"</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button id="briefBackBtn" type="button" class="px-4 py-2.5 rounded-xl theme-subtle text-xs font-bold cursor-pointer">
+                            ← Voltar à Trilha
+                        </button>
+                        <button id="briefStartQuizBtn" type="button" class="px-6 py-3 rounded-xl btn-primary text-sm font-extrabold cursor-pointer shadow-md">
+                            Começar Quiz (8 questões) →
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            body.querySelectorAll('.brief-glyph-btn').forEach(btn => {
+                btn.addEventListener('click', () => openInspectModal(btn.getAttribute('data-inspect')));
+            });
+            document.getElementById('briefBackBtn').addEventListener('click', closeLessonModal);
+            document.getElementById('briefStartQuizBtn').addEventListener('click', startLessonQuiz);
+        }
+
+        function buildQuestionsForLesson(lesson) {
+            const poolGlyphs = (lesson.glyphs || []).map(c => GARDINER_MAP[c.toUpperCase()]).filter(Boolean);
+            const poolCompounds = (lesson.compounds || []).map(i => COMPOUNDS[i]).filter(Boolean);
+            const questions = [];
+
+            // Gera 8 questões variadas misturando 5 formatos
+            for (let i = 0; i < 8; i++) {
+                const useCompound = poolCompounds.length > 0 && (i % 3 === 2);
+                if (useCompound) {
+                    const target = poolCompounds[i % poolCompounds.length];
+                    const distractors = shuffle(COMPOUNDS.filter(c => c.pt !== target.pt)).slice(0, 3);
+                    const opts = shuffle([target, ...distractors]).map(c => ({
+                        label: c.pt,
+                        isCorrect: c.pt === target.pt
+                    }));
+                    questions.push({
+                        glyphDisplay: target.g,
+                        clickableGlyph: Array.from(target.g)[0],
+                        prompt: 'Qual é o significado desta expressão hieroglífica?',
+                        options: opts,
+                        explanation: `${target.g} (${target.s}) significa "${target.pt}". ${target.note}`
+                    });
+                } else {
+                    const target = poolGlyphs[i % poolGlyphs.length] || GLYPHS[i % GLYPHS.length];
+                    const format = i % 4; // 0: som, 1: significado->glifo, 2: significado, 3: desenho/categoria
+                    const others = shuffle(GLYPHS.filter(g => g.glyph !== target.glyph && g.meaning !== target.meaning && g.sound !== target.sound)).slice(0, 3);
+
+                    if (format === 0) {
+                        const opts = shuffle([target, ...others]).map(g => ({
+                            label: `${g.sound} — ${g.meaning}`,
+                            isCorrect: g.glyph === target.glyph
+                        }));
+                        questions.push({
+                            glyphDisplay: target.glyph,
+                            clickableGlyph: target.glyph,
+                            prompt: 'Qual som / significado representa este símbolo?',
+                            options: opts,
+                            explanation: `${target.glyph} (${target.gardiner}) vale "${target.sound}" (${target.meaning}). ${target.note}`
+                        });
+                    } else if (format === 1) {
+                        const opts = shuffle([target, ...others]).map(g => ({
+                            label: g.glyph,
+                            isGlyph: true,
+                            isCorrect: g.glyph === target.glyph
+                        }));
+                        questions.push({
+                            glyphDisplay: null,
+                            clickableGlyph: null,
+                            prompt: `Qual hieróglifo representa "${target.meaning}" (${target.sound})?`,
+                            options: opts,
+                            explanation: `O sinal correto é ${target.glyph} (${target.gardiner} — ${target.depiction}).`
+                        });
+                    } else if (format === 2) {
+                        const opts = shuffle([target, ...others]).map(g => ({
+                            label: g.depiction,
+                            isCorrect: g.glyph === target.glyph
+                        }));
+                        questions.push({
+                            glyphDisplay: target.glyph,
+                            clickableGlyph: target.glyph,
+                            prompt: 'O que este hieróglifo retrata visualmente?',
+                            options: opts,
+                            explanation: `${target.glyph} retrata: ${target.depiction} (Gardiner ${target.gardiner}).`
+                        });
+                    } else {
+                        const opts = shuffle([target, ...others]).map(g => ({
+                            label: `${g.gardiner} (${g.category})`,
+                            isCorrect: g.glyph === target.glyph
+                        }));
+                        questions.push({
+                            glyphDisplay: target.glyph,
+                            clickableGlyph: target.glyph,
+                            prompt: 'Qual código de Gardiner e categoria correspondem a este sinal?',
+                            options: opts,
+                            explanation: `${target.glyph} é o código ${target.gardiner}, categoria ${target.category}. ${target.note}`
+                        });
+                    }
+                }
+            }
+            return questions;
+        }
+
+        function startLessonQuiz() {
+            if (!activeLesson) return;
+            if (state.hearts <= 0) {
+                state.hearts = 4;
+                saveState();
+            }
+            activeQuestions = buildQuestionsForLesson(activeLesson);
+            currentQIdx = 0;
+            quizScore = 0;
+            quizLocked = false;
+            renderCurrentQuestion();
+        }
+
+        function renderCurrentQuestion() {
+            const q = activeQuestions[currentQIdx];
+            const total = activeQuestions.length;
+            const pct = Math.round((currentQIdx / total) * 100);
+
+            document.getElementById('lessonMasteryCounter').textContent = `Domínio: ${currentQIdx} / ${total}`;
+            document.getElementById('lessonProgressFill').style.width = pct + '%';
+            document.getElementById('modalHearts').textContent = state.hearts;
+
+            const body = document.getElementById('lessonModalBody');
+            body.innerHTML = `
+                <div class="space-y-5 text-center animate-pop">
+                    <div class="inline-block px-3 py-1 rounded-full text-xs font-extrabold"
+                         style="background-color: var(--lapis-soft); color: var(--lapis);">
+                        📜 ${esc(activeLesson.src)} • Questão ${currentQIdx + 1} de ${total}
+                    </div>
+
+                    ${q.glyphDisplay ? `
+                        <div class="py-2">
+                            <button type="button" id="quizPromptGlyph" title="Clique para ver a ficha deste símbolo"
+                                class="hiero text-6xl sm:text-7xl inspectable-glyph text-lapis bg-transparent border-0">
+                                ${esc(q.glyphDisplay)}
+                            </button>
+                            <div class="text-[11px] text-muted mt-1">Dica: clique no hieróglifo acima para abrir a ficha detalhada</div>
+                        </div>
+                    ` : ''}
+
+                    <h3 class="text-base sm:text-lg font-extrabold">${esc(q.prompt)}</h3>
+
+                    <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                        ${q.options.map((opt, idx) => `
+                            <button type="button" data-opt-idx="${idx}"
+                                class="quiz-opt-btn p-4 rounded-2xl theme-subtle font-bold transition cursor-pointer hover:scale-[1.01] ${opt.isGlyph ? 'hiero text-4xl text-center text-lapis' : 'text-sm'}">
+                                ${esc(opt.label)}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="quizFeedbackBox" class="hidden p-4 rounded-2xl text-left text-xs leading-relaxed"></div>
+
+                    <div id="quizNextWrap" class="hidden flex justify-end">
+                        <button id="quizNextBtn" type="button" class="px-6 py-3 rounded-xl btn-primary text-sm font-extrabold cursor-pointer">
+                            ${currentQIdx + 1 < total ? 'Próxima Questão →' : 'Finalizar Lição 🏆'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const promptGlyphBtn = document.getElementById('quizPromptGlyph');
+            if (promptGlyphBtn && q.clickableGlyph) {
+                promptGlyphBtn.addEventListener('click', () => openInspectModal(q.clickableGlyph));
+            }
+
+            body.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (quizLocked) return;
+                    const idx = parseInt(btn.getAttribute('data-opt-idx'), 10);
+                    handleQuizAnswer(idx);
+                });
+            });
+
+            document.getElementById('quizNextBtn').addEventListener('click', () => {
+                currentQIdx++;
+                if (currentQIdx >= activeQuestions.length) {
+                    finishLesson();
+                } else {
+                    quizLocked = false;
+                    renderCurrentQuestion();
+                }
+            });
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            quizLocked = true;
+            const q = activeQuestions[currentQIdx];
+            const chosen = q.options[selectedIdx];
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const opt = q.options[idx];
+                if (opt.isCorrect) {
+                    btn.style.backgroundColor = 'var(--success-bg)';
+                    btn.style.borderColor = 'var(--success)';
+                    btn.style.color = 'var(--success)';
+                } else if (idx === selectedIdx && !opt.isCorrect) {
+                    btn.style.backgroundColor = 'var(--danger-bg)';
+                    btn.style.borderColor = 'var(--danger)';
+                    btn.style.color = 'var(--danger)';
+                }
+            });
+
+            const fb = document.getElementById('quizFeedbackBox');
+            fb.classList.remove('hidden');
+
+            if (chosen.isCorrect) {
+                quizScore++;
+                fb.style.backgroundColor = 'var(--success-bg)';
+                fb.style.border = '1px solid var(--success)';
+                fb.innerHTML = `<strong style="color: var(--success);">✅ Excelente!</strong> ${esc(q.explanation)}`;
+            } else {
+                state.hearts = Math.max(0, state.hearts - 1);
+                saveState();
+                fb.style.backgroundColor = 'var(--danger-bg)';
+                fb.style.border = '1px solid var(--danger)';
+                fb.innerHTML = `<strong style="color: var(--danger);">❌ Quase lá!</strong> ${esc(q.explanation)}`;
+                if (state.hearts === 0) {
+                    state.hearts = 4;
+                    saveState();
+                    showToast('❤️ O Nemes recarregou suas vidas para você continuar!');
+                }
+            }
+
+            document.getElementById('quizNextWrap').classList.remove('hidden');
+        }
+
+        function finishLesson() {
+            const wasNew = !state.done.includes(activeLesson.id);
+            if (wasNew) state.done.push(activeLesson.id);
+            const gainedXp = 25 + quizScore * 5;
+            state.xp += gainedXp;
+            saveState();
+            renderUnits();
+
+            document.getElementById('lessonMasteryCounter').textContent = 'Concluída!';
+            document.getElementById('lessonProgressFill').style.width = '100%';
+
+            const flat = getAllLessonsFlat();
+            const curIdx = flat.findIndex(x => x.lesson.id === activeLesson.id);
+            const nextItem = curIdx >= 0 && curIdx + 1 < flat.length ? flat[curIdx + 1] : null;
+
+            const body = document.getElementById('lessonModalBody');
+            body.innerHTML = `
+                <div class="text-center space-y-5 py-4 animate-pop">
+                    <div class="mx-auto w-20 h-20">${renderNemesSVG('eureka')}</div>
+                    <h2 class="font-display text-2xl font-extrabold text-gold">Em Hotep! Lição Concluída!</h2>
+                    <p class="text-sm text-muted">
+                        Você acertou <strong>${quizScore} de ${activeQuestions.length}</strong> questões e ganhou <strong class="text-gold">+${gainedXp} XP</strong>!
+                    </p>
+                    ${state.completedOnce && state.done.length === getTotalLessons() ? `
+                        <div class="p-3.5 rounded-2xl text-xs font-bold" style="background-color: var(--gold-soft); color: var(--gold);">
+                            🏆 PARABÉNS! Você completou todas as 100 lições e desbloqueou o <strong>Modo Livre</strong> permanentemente!
+                        </div>
+                    ` : ''}
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button id="celebBackBtn" type="button" class="px-5 py-3 rounded-xl theme-subtle text-xs font-extrabold cursor-pointer">
+                            ← Voltar à Trilha
+                        </button>
+                        ${nextItem ? `
+                            <button id="celebNextBtn" type="button" class="px-6 py-3 rounded-xl btn-primary text-sm font-extrabold cursor-pointer">
+                                Próxima Lição: ${esc(nextItem.lesson.title)} →
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('celebBackBtn').addEventListener('click', closeLessonModal);
+            const nextBtn = document.getElementById('celebNextBtn');
+            if (nextBtn && nextItem) {
+                nextBtn.addEventListener('click', () => openLessonBriefing(nextItem.lesson.id));
+            }
+        }
+
+        function closeLessonModal() {
+            document.getElementById('lessonOverlay').classList.add('hidden');
+            activeLesson = null;
+        }
+
+        // ==================== 10. MODAL DE FICHA DETALHADA ====================
+        function openInspectModal(glyphChar) {
+            const g = GLYPH_MAP[glyphChar];
+            if (!g) return;
+            inspectedGlyphObj = g;
+
+            document.getElementById('inspectGlyph').textContent = g.glyph;
+            document.getElementById('inspectGardiner').textContent = 'Gardiner ' + g.gardiner;
+            document.getElementById('inspectMeaning').textContent = g.meaning;
+            document.getElementById('inspectCategory').textContent = g.category;
+
+            document.getElementById('inspectBody').innerHTML = `
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="p-3 rounded-xl theme-subtle">
+                        <div class="text-[10px] font-extrabold uppercase text-muted">Transliteração / Som</div>
+                        <div class="text-sm font-extrabold text-gold mt-0.5">${esc(g.sound)}</div>
+                    </div>
+                    <div class="p-3 rounded-xl theme-subtle">
+                        <div class="text-[10px] font-extrabold uppercase text-muted">Desenho Retratado</div>
+                        <div class="text-sm font-bold mt-0.5">${esc(g.depiction)}</div>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl theme-subtle">
+                    <div class="text-[10px] font-extrabold uppercase text-muted mb-1">Nota Didática</div>
+                    <div class="text-xs leading-relaxed">${esc(g.note)}</div>
+                </div>
+            `;
+
+            const overlay = document.getElementById('inspectOverlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeInspectModal() {
+            const overlay = document.getElementById('inspectOverlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        // ==================== 11. CONSTRUTOR DE HIERÓGLIFOS ====================
+        function initCategorySelects() {
+            const cats = ['Todas as categorias', ...Array.from(new Set(GLYPHS.map(g => g.category)))];
+            ['builderCatFilter', 'dictCatFilter'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            });
+        }
+
+        function renderBuilderCatalog() {
+            const q = (document.getElementById('builderSearch').value || '').toLowerCase().trim();
+            const cat = document.getElementById('builderCatFilter').value;
+
+            const filtered = GLYPHS.filter(g => {
+                if (cat && cat !== 'Todas as categorias' && g.category !== cat) return false;
+                if (!q) return true;
+                return g.sound.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q) ||
+                       g.gardiner.toLowerCase().includes(q) || g.depiction.toLowerCase().includes(q);
+            });
+
+            document.getElementById('builderCount').textContent = `${filtered.length} símbolos`;
+            const grid = document.getElementById('builderCatalogGrid');
+            grid.innerHTML = filtered.map(g => `
+                <button type="button" data-g="${esc(g.glyph)}" title="${esc(g.meaning)} (${esc(g.gardiner)})"
+                    class="builder-pick-btn p-2 rounded-xl theme-subtle text-center cursor-pointer hover:scale-105 transition">
+                    <div class="hiero text-2xl text-lapis">${esc(g.glyph)}</div>
+                    <div class="text-[10px] font-extrabold text-gold truncate">${esc(g.sound)}</div>
+                </button>
+            `).join('');
+
+            grid.querySelectorAll('.builder-pick-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const g = GLYPH_MAP[btn.getAttribute('data-g')];
+                    if (g) {
+                        builderTokens.push(g);
+                        renderBuilderStage();
+                    }
+                });
+            });
+        }
+
+        function renderBuilderStage() {
+            const stage = document.getElementById('builderStageOuter');
+            stage.className = 'flex flex-wrap items-center justify-center gap-2 min-h-[90px] transition-all';
+            if (builderCartouche) stage.classList.add('cartouche-frame');
+            if (builderVertical) stage.classList.add('cartouche-vertical');
+            if (!builderCartouche && !builderVertical) stage.classList.add('w-full');
+
+            if (builderTokens.length === 0) {
+                stage.innerHTML = '<span class="text-xs text-muted">Selecione símbolos à esquerda para começar a escrever...</span>';
+                document.getElementById('builderTranslit').textContent = '—';
+                document.getElementById('builderGardiner').textContent = '—';
+                document.getElementById('builderMeaning').textContent = 'Monte sua expressão hieroglífica acima.';
+                return;
+            }
+
+            stage.innerHTML = builderTokens.map((t, idx) => {
+                if (t.isSpace) return '<span class="w-4"></span>';
+                return `<span data-b-idx="${idx}" class="hiero text-4xl sm:text-5xl inspectable-glyph text-lapis" title="Clique para ver ficha">${esc(t.glyph)}</span>`;
+            }).join('');
+
+            stage.querySelectorAll('[data-b-idx]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const tok = builderTokens[parseInt(el.getAttribute('data-b-idx'), 10)];
+                    if (tok && tok.glyph) openInspectModal(tok.glyph);
+                });
+            });
+
+            const rawGlyphs = builderTokens.map(t => t.isSpace ? ' ' : t.glyph).join('');
+            const translit = builderTokens.map(t => t.isSpace ? ' ' : t.sound.split(' ')[0]).join('-').replace(/- -/g, ' ');
+            const gardiner = builderTokens.filter(t => !t.isSpace).map(t => t.gardiner).join(' • ');
+
+            document.getElementById('builderTranslit').textContent = translit || '—';
+            document.getElementById('builderGardiner').textContent = gardiner || '—';
+
+            const exact = COMPOUNDS.find(c => c.g === rawGlyphs.replace(/\s+/g, ''));
+            if (exact) {
+                document.getElementById('builderMeaning').textContent = `✨ ${exact.pt} (${exact.s}) — ${exact.note}`;
+            } else {
+                const meanings = builderTokens.filter(t => !t.isSpace).map(t => t.meaning.split('/')[0].trim()).join(' + ');
+                document.getElementById('builderMeaning').textContent = meanings || 'Composição personalizada';
+            }
+        }
+
+        // ==================== 12. VERBOS & TEMPOS ====================
+        function renderVerbList() {
+            const q = (document.getElementById('verbSearch').value || '').toLowerCase().trim();
+            const list = document.getElementById('verbList');
+            list.innerHTML = '';
+
+            VERBS.forEach((v, idx) => {
+                if (q && !v.pt.toLowerCase().includes(q) && !v.root.toLowerCase().includes(q)) return;
+                const active = idx === selectedVerbIdx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full p-2.5 rounded-xl flex items-center justify-between gap-2 text-left cursor-pointer transition';
+                btn.style.backgroundColor = active ? 'var(--lapis-soft)' : 'var(--bg-subtle)';
+                btn.style.border = active ? '1px solid var(--lapis)' : '1px solid var(--border-color)';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="hiero text-2xl text-lapis shrink-0">${esc(v.stem)}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate">${esc(v.pt)}</div>
+                            <div class="text-[11px] font-bold text-gold">${esc(v.root)}</div>
+                        </div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    selectedVerbIdx = idx;
+                    renderVerbList();
+                    renderVerbConjugation();
+                });
+                list.appendChild(btn);
+            });
+        }
+
+        function renderPronounBar() {
+            const bar = document.getElementById('pronounBar');
+            bar.innerHTML = '';
+            PRONOUNS.forEach((p, idx) => {
+                const active = idx === selectedPronounIdx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition';
+                btn.style.backgroundColor = active ? 'var(--lapis)' : 'var(--bg-subtle)';
+                btn.style.color = active ? (currentTheme === 'dark' ? '#0B1120' : '#FFFFFF') : 'var(--text-main)';
+                btn.style.border = '1px solid var(--border-color)';
+                btn.textContent = p.label;
+                btn.addEventListener('click', () => {
+                    selectedPronounIdx = idx;
+                    renderPronounBar();
+                    renderVerbConjugation();
+                });
+                bar.appendChild(btn);
+            });
+        }
+
+        function renderVerbConjugation() {
+            const v = VERBS[selectedVerbIdx];
+            const p = PRONOUNS[selectedPronounIdx];
+
+            document.getElementById('verbHeroGlyph').textContent = v.stem;
+            document.getElementById('verbHeroTitle').textContent = `${v.pt} (${v.root})`;
+            document.getElementById('verbHeroClass').textContent = v.vclass;
+
+            const tenses = [
+                {
+                    name: 'Presente / Aoristo (sḏm=f)',
+                    glyph: `${v.stem}${p.suf}`,
+                    tr: `${v.root}${p.tr}`,
+                    pt: `${p.subj} ${v.pres[selectedPronounIdx]}`
+                },
+                {
+                    name: 'Passado Narrativo (sḏm.n=f)',
+                    glyph: `${v.stem}𓈖${p.suf}`,
+                    tr: `${v.root}.n${p.tr}`,
+                    pt: `${p.subj} ${v.past[selectedPronounIdx]}`
+                },
+                {
+                    name: 'Prospectivo / Futuro (ỉw + r)',
+                    glyph: `𓇋𓅱${p.suf}𓂋${v.stem}`,
+                    tr: `ỉw${p.tr} r ${v.root}`,
+                    pt: `${p.subj} ${v.fut[selectedPronounIdx]}`
+                },
+                {
+                    name: 'Imperativo (Ordem Direta)',
+                    glyph: `${v.stem}`,
+                    tr: `${v.root}!`,
+                    pt: v.imp
+                }
+            ];
+
+            document.getElementById('tensesGrid').innerHTML = tenses.map(t => `
+                <div class="p-4 rounded-2xl theme-subtle space-y-1.5">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-lapis">${esc(t.name)}</div>
+                    <div class="hiero text-3xl text-lapis py-1">${esc(t.glyph)}</div>
+                    <div class="text-xs font-extrabold text-gold">${esc(t.tr)}</div>
+                    <div class="text-sm font-bold">${esc(t.pt)}</div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 13. BIBLIOTECA (128 SÍMBOLOS & 42 EXPRESSÕES) ====================
+        function renderDictionary() {
+            const q = (document.getElementById('dictSearch').value || '').toLowerCase().trim();
+            const cat = document.getElementById('dictCatFilter').value;
+            const grid = document.getElementById('dictGrid');
+
+            if (libraryMode === 'compounds') {
+                document.getElementById('dictCatFilter').classList.add('opacity-50');
+                const filtered = COMPOUNDS.filter(c => {
+                    if (!q) return true;
+                    return c.pt.toLowerCase().includes(q) || c.s.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q);
+                });
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
+                grid.innerHTML = filtered.map(c => `
+                    <div class="p-4 rounded-2xl theme-subtle flex items-start gap-3">
+                        <div class="hiero text-3xl text-lapis shrink-0">${esc(c.g)}</div>
+                        <div class="min-w-0">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold mb-1"
+                                  style="background-color: var(--gold-soft); color: var(--gold);">${esc(c.cat)}</span>
+                            <div class="text-xs font-extrabold text-lapis">${esc(c.s)}</div>
+                            <div class="text-sm font-bold">${esc(c.pt)}</div>
+                            <div class="text-[11px] text-muted mt-1">${esc(c.note)}</div>
+                        </div>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            document.getElementById('dictCatFilter').classList.remove('opacity-50');
+            grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3';
+            const filtered = GLYPHS.filter(g => {
+                if (cat && cat !== 'Todas as categorias' && g.category !== cat) return false;
+                if (!q) return true;
+                return g.sound.toLowerCase().includes(q) || g.meaning.toLowerCase().includes(q) ||
+                       g.gardiner.toLowerCase().includes(q) || g.depiction.toLowerCase().includes(q);
+            });
+
+            grid.innerHTML = filtered.map(g => `
+                <button type="button" data-dict-g="${esc(g.glyph)}"
+                    class="dict-card-btn p-3.5 rounded-2xl theme-subtle text-center cursor-pointer hover:scale-[1.03] transition">
+                    <div class="flex justify-between items-center text-[10px] font-extrabold text-muted mb-1">
+                        <span>${esc(g.gardiner)}</span>
+                        <span class="text-gold">${esc(g.sound.split(' ')[0])}</span>
+                    </div>
+                    <div class="hiero text-4xl text-lapis my-1">${esc(g.glyph)}</div>
+                    <div class="text-xs font-bold truncate">${esc(g.meaning)}</div>
+                    <div class="text-[10px] text-muted truncate">${esc(g.depiction)}</div>
+                </button>
+            `).join('');
+
+            grid.querySelectorAll('.dict-card-btn').forEach(btn => {
+                btn.addEventListener('click', () => openInspectModal(btn.getAttribute('data-dict-g')));
+            });
+        }
+
+        // ==================== 14. ASSISTENTE NEMES (5 EXPRESSÕES + CÉREBRO HÍBRIDO) ====================
+        function renderNemesSVG(mood) {
+            let eyes = `
+                <circle cx="42" cy="48" r="4.2" fill="#1E293B"/>
+                <circle cx="43.5" cy="46.5" r="1.4" fill="#FFFFFF"/>
+                <circle cx="58" cy="48" r="4.2" fill="#1E293B"/>
+                <circle cx="59.5" cy="46.5" r="1.4" fill="#FFFFFF"/>
+            `;
+            let brows = `
+                <path d="M36 41 Q42 38 47 41" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <path d="M53 41 Q58 38 64 41" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            `;
+            let mouth = `<path d="M44 58 Q50 64 56 58" stroke="#7C2D12" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+            let extras = '';
+            let quillClass = '';
+
+            if (mood === 'thinking') {
+                eyes = `
+                    <circle cx="42" cy="46" r="4" fill="#1E293B"/><circle cx="43" cy="44.5" r="1.4" fill="#FFF"/>
+                    <circle cx="58" cy="46" r="4" fill="#1E293B"/><circle cx="59" cy="44.5" r="1.4" fill="#FFF"/>
+                `;
+                brows = `
+                    <path d="M36 41 Q42 39 47 41" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <path d="M53 38 Q58 34 64 38" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                `;
+                mouth = `<path d="M46 60 Q50 58 54 60" stroke="#7C2D12" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+                extras = `<circle cx="84" cy="18" r="3" fill="#FDE68A"/><circle cx="91" cy="11" r="4.2" fill="#FBBF24"/>`;
+                quillClass = 'nemes-quill-anim';
+            } else if (mood === 'eureka') {
+                eyes = `
+                    <circle cx="42" cy="48" r="5" fill="#1E293B"/><circle cx="44" cy="46" r="2" fill="#FFF"/>
+                    <circle cx="58" cy="48" r="5" fill="#1E293B"/><circle cx="60" cy="46" r="2" fill="#FFF"/>
+                `;
+                mouth = `<path d="M43 57 Q50 66 57 57 Z" fill="#991B1B" stroke="#7C2D12" stroke-width="1.5"/>`;
+                extras = `<text x="79" y="24" font-size="16" fill="#FBBF24" font-weight="bold">☥</text><circle cx="18" cy="20" r="3" fill="#FDE68A"/>`;
+            } else if (mood === 'funny') {
+                eyes = `
+                    <circle cx="42" cy="48" r="4.2" fill="#1E293B"/><circle cx="43.5" cy="46.5" r="1.4" fill="#FFF"/>
+                    <path d="M54 48 Q58 44 62 48" stroke="#1E293B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                `;
+                mouth = `<path d="M43 57 Q51 64 58 56" stroke="#7C2D12" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+            } else if (mood === 'surprised') {
+                brows = `
+                    <path d="M36 37 Q42 33 47 37" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                    <path d="M53 37 Q58 33 64 37" stroke="#1E293B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                `;
+                mouth = `<ellipse cx="50" cy="60" rx="4.5" ry="5.5" fill="#991B1B" stroke="#7C2D12" stroke-width="1.5"/>`;
+            }
+
+            return `
+            <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <!-- Toucado Nemes listrado azul e dourado -->
+                <path d="M16 42 C16 14 34 8 50 8 C66 8 84 14 84 42 L90 76 C90 83 84 86 76 86 L72 64 L28 64 L24 86 C16 86 10 83 10 76 Z" fill="#FACC15" stroke="#1E293B" stroke-width="2.5"/>
+                <!-- Listras azuis -->
+                <path d="M22 24 H78 M16 36 H84 M13 50 H87 M11 64 H27 M73 64 H89 M13 76 H25 M75 76 H87" stroke="#1D4ED8" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- Rosto dourado -->
+                <rect x="28" y="30" width="44" height="39" rx="16" fill="#FDE047" stroke="#1E293B" stroke-width="2.2"/>
+                <!-- Cobra Uraeus laranja na testa -->
+                <path d="M50 13 C44 13 42 20 45 25 L47 31 H53 L55 25 C58 20 56 13 50 13 Z" fill="#F97316" stroke="#1E293B" stroke-width="1.8"/>
+                <circle cx="48" cy="19" r="1.2" fill="#1E293B"/><circle cx="52" cy="19" r="1.2" fill="#1E293B"/>
+                <!-- Sobrancelhas & Olhos -->
+                ${brows}
+                ${eyes}
+                <!-- Óculos de leitura redondos -->
+                <circle cx="42" cy="49" r="7.5" fill="rgba(255,255,255,0.22)" stroke="#1E293B" stroke-width="2"/>
+                <circle cx="58" cy="49" r="7.5" fill="rgba(255,255,255,0.22)" stroke="#1E293B" stroke-width="2"/>
+                <line x1="49.5" y1="49" x2="50.5" y2="49" stroke="#1E293B" stroke-width="2"/>
+                <!-- Boca -->
+                ${mouth}
+                <!-- Barbinha faraônica trançada -->
+                <path d="M46 69 L47 85 Q50 88 53 85 L54 69 Z" fill="#2563EB" stroke="#1E293B" stroke-width="1.8"/>
+                <path d="M47 74 H53 M47 79 H53" stroke="#FACC15" stroke-width="1.5"/>
+                <!-- Pergaminho (esq) & Pena (dir) -->
+                <rect x="18" y="69" width="16" height="19" rx="3" fill="#FEF3C7" stroke="#78350F" stroke-width="1.8"/>
+                <line x1="21" y1="74" x2="31" y2="74" stroke="#B45309" stroke-width="1.5"/>
+                <line x1="21" y1="79" x2="31" y2="79" stroke="#B45309" stroke-width="1.5"/>
+                <g class="${quillClass}">
+                    <path d="M74 84 L84 62 C88 64 87 72 80 78 Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.6"/>
+                </g>
+                ${extras}
+            </svg>`;
+        }
+
+        function setNemesMood(mood) {
+            nemesMood = mood;
+            const svg = renderNemesSVG(mood);
+            const fab = document.getElementById('nemesFabBtn');
+            const hdr = document.getElementById('nemesHeaderAvatar');
+            if (fab) fab.innerHTML = svg;
+            if (hdr) hdr.innerHTML = svg;
+        }
+
+        function appendNemesMsg(sender, text, mood) {
+            const box = document.getElementById('nemesMessages');
+            const wrap = document.createElement('div');
+            wrap.className = sender === 'user' ? 'flex justify-end' : 'flex items-start gap-2';
+
+            if (sender === 'user') {
+                wrap.innerHTML = `<div class="px-3.5 py-2.5 rounded-2xl rounded-br-sm text-xs font-semibold max-w-[82%] btn-primary">${esc(text)}</div>`;
+            } else {
+                const av = renderNemesSVG(mood || nemesMood);
+                wrap.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl theme-card shrink-0 overflow-hidden p-0.5">${av}</div>
+                    <div class="px-3.5 py-2.5 rounded-2xl rounded-bl-sm theme-card text-xs leading-relaxed max-w-[82%]">${esc(text)}</div>
+                `;
+            }
+            box.appendChild(wrap);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function toggleNemesChat() {
+            nemesOpen = !nemesOpen;
+            const panel = document.getElementById('nemesChatPanel');
+            panel.classList.toggle('hidden', !nemesOpen);
+            panel.classList.toggle('flex', nemesOpen);
+            document.getElementById('nemesFabBadge').classList.toggle('hidden', nemesOpen);
+
+            if (nemesOpen && !nemesGreeted) {
+                nemesGreeted = true;
+                const nome = state.scribeName ? state.scribeName : 'escriba';
+                const greetMsg = `Em Hotep, ${nome}! 𓆄 Tudo em equilíbrio por aí? Sou o Nemes, seu toucado real e guia pelos hieróglifos. Travou em alguma lição ou quer uma curiosidade pra sua palestra?`;
+                setNemesMood('happy');
+                appendNemesMsg('nemes', greetMsg, 'happy');
+                nemesHistory.push({ role: 'nemes', text: greetMsg });
+            }
+        }
+
+        const LECTURE_CURIOSITIES = [
+            'Sabia que "Faraó" (𓉐𓉻 pr-ꜥꜣ) significava literalmente "A Grande Casa"? Era como chamar o presidente de "A Casa Branca"!',
+            'Os egípcios tinham 4 sons diferentes para a letra H (𓉔, 𓎛, 𓐍, 𓄡). E a gente reclamando de crase! 😄',
+            'O símbolo de 100.000 (𓆐) é um girino — porque depois da cheia do Nilo apareciam centenas de milhares deles na água!',
+            'Os escribas não escreviam vogais! É por isso que hoje usamos "e" por convenção para pronunciar palavras como nfr ("nefer").',
+            'Na Regra de Gunn, o tempo verbal inverte quando há negação (𓂜)! Pegadinha egípcia de 4.000 anos de idade!'
+        ];
+
+        function offlineNemesReply(userText) {
+            const q = userText.toLowerCase();
+            const nome = state.scribeName || 'escriba';
+
+            if (q.includes('curiosidade') || q.includes('palestra')) {
+                const fact = LECTURE_CURIOSITIES[Math.floor(Math.random() * LECTURE_CURIOSITIES.length)];
+                return { mood: 'funny', text: `Anota essa pra arrasar na palestra, ${nome}: ${fact}` };
+            }
+            if (q.includes('modo livre')) {
+                const rem = Math.max(0, getTotalLessons() - state.done.length);
+                return {
+                    mood: state.completedOnce ? 'eureka' : 'happy',
+                    text: state.completedOnce
+                        ? `O Modo Livre já está desbloqueado pra você, ${nome}! Pode ligar ou desligar lá no topo.`
+                        : `O Modo Livre começa trancado (🔒) de propósito para garantir uma jornada completa! Faltam ${rem} de ${getTotalLessons()} lições para você liberar tudo!`
+                };
+            }
+            if (q.includes('como ler') || q.includes('direção') || q.includes('direcao')) {
+                return {
+                    mood: 'eureka',
+                    text: 'Segredo de ouro: olhe para onde os bichinhos e pessoas estão olhando! Se olham para a esquerda, leia da esquerda para a direita. Você sempre caminha DE FRENTE para eles!'
+                };
+            }
+            if (q.includes('lição atual') || q.includes('licao atual') || q.includes('explicar')) {
+                if (activeLesson) {
+                    return { mood: 'eureka', text: `Na lição "${activeLesson.title}": ${activeLesson.brief} Dica extra: ${activeLesson.nemesTip}` };
+                }
+                return { mood: 'happy', text: `Abra qualquer lição na Trilha, ${nome}, e clique aqui de novo que eu te explico tim-tim por tim-tim!` };
+            }
+
+            // Busca nos 128 símbolos e 42 expressões
+            const foundGlyph = GLYPHS.find(g =>
+                q.includes(g.glyph) ||
+                q.includes(g.gardiner.toLowerCase()) ||
+                (g.meaning.length > 3 && q.includes(g.meaning.toLowerCase().split('/')[0].trim()))
+            );
+            if (foundGlyph) {
+                return {
+                    mood: 'eureka',
+                    text: `Achei no meu papiro! ${foundGlyph.glyph} (Gardiner ${foundGlyph.gardiner}) tem som "${foundGlyph.sound}", significa "${foundGlyph.meaning}" e retrata: ${foundGlyph.depiction}. ${foundGlyph.note}`
+                };
+            }
+
+            const foundComp = COMPOUNDS.find(c =>
+                q.includes(c.pt.toLowerCase().split('(')[0].trim()) ||
+                q.includes(c.s.toLowerCase())
+            );
+            if (foundComp) {
+                return {
+                    mood: 'eureka',
+                    text: `Essa eu sei! ${foundComp.g} (${foundComp.s}) significa "${foundComp.pt}". ${foundComp.note}`
+                };
+            }
+
+            return {
+                mood: 'surprised',
+                text: `Boa pergunta, ${nome}! Você pode me perguntar sobre qualquer código de Gardiner (ex: G1, H6, S34), palavras como "Maat", "Tutancâmon", "como ler", ou pedir uma curiosidade pra palestra!`
+            };
+        }
+
+        function updateNemesStatus(modeText) {
+            const lbl = document.getElementById('nemesStatusLabel');
+            if (lbl) lbl.textContent = `Didático & bem-humorado • ${modeText}`;
+        }
+
+        async function callNemesFunction(userText) {
+            // Se aberto direto como arquivo local (file://), pula para chave local ou modo offline
+            if (window.location.protocol === 'file:') return null;
+
+            try {
+                const res = await fetch('/.netlify/functions/nemes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: userText,
+                        userName: state.scribeName || 'escriba',
+                        currentLesson: activeLesson ? {
+                            title: activeLesson.title,
+                            ref: activeLesson.src,
+                            description: activeLesson.brief
+                        } : null,
+                        history: nemesHistory.slice(-8)
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && data && data.reply) {
+                    return { mood: data.expression || 'happy', text: data.reply.trim() };
+                }
+            } catch (e) {
+                console.warn('Netlify Function indisponível, tentando modo alternativo.');
+            }
+            return null;
+        }
+
+        async function callGeminiLive(userText) {
+            if (!nemesApiKey) return null;
+            const nome = state.scribeName || 'escriba';
+            const lessonCtx = activeLesson
+                ? ` O aluno está na lição "${activeLesson.title}" (${activeLesson.src}).`
+                : '';
+            const sys = `Você é o Nemes, um toucado faraônico animado, didático e bem-humorado que ensina hieróglifos egípcios no Kemet Studio para ${nome}. Responda em português do Brasil, de forma clara, divertida e educativa.${lessonCtx}`;
+            const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+            const contents = nemesHistory.slice(-8).map(item => ({
+                role: item.role === 'nemes' ? 'model' : 'user',
+                parts: [{ text: item.text }]
+            }));
+            contents.push({ role: 'user', parts: [{ text: userText }] });
+            const payload = {
+                contents,
+                systemInstruction: { parts: [{ text: sys }] }
+            };
+
+            for (const model of models) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(nemesApiKey)}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const text = data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+                                 data.candidates[0].content.parts && data.candidates[0].content.parts.map(p => p.text || '').join('');
+                    if (text && text.trim()) return { mood: 'eureka', text: text.trim() };
+                } catch (e) { /* tenta próximo modelo */ }
+            }
+            return null;
+        }
+
+        async function processNemesQuery(text) {
+            if (!text.trim()) return;
+            appendNemesMsg('user', text);
+            setNemesMood('thinking');
+
+            let reply = null;
+
+            // 1. Tenta primeiro a Netlify Function (IA pública e segura para qualquer visitante)
+            reply = await callNemesFunction(text);
+            if (reply) {
+                updateNemesStatus('IA Online');
+            } else if (nemesApiKey) {
+                // 2. Fallback: chave Gemini salva localmente no navegador (backup/uso local)
+                reply = await callGeminiLive(text);
+                if (reply) updateNemesStatus('Gemini IA Local');
+            }
+
+            // 3. Fallback final garantido: cérebro offline integrado
+            if (!reply) {
+                await new Promise(r => setTimeout(r, 380));
+                reply = offlineNemesReply(text);
+                updateNemesStatus('Modo Offline');
+            }
+
+            nemesHistory.push({ role: 'user', text });
+            nemesHistory.push({ role: 'nemes', text: reply.text });
+            if (nemesHistory.length > 16) nemesHistory = nemesHistory.slice(-16);
+
+            setNemesMood(reply.mood || 'happy');
+            appendNemesMsg('nemes', reply.text, reply.mood || 'happy');
+        }
+
+        // ==================== 15. INICIALIZAÇÃO & EVENT LISTENERS ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Aplica tema salvo
+            applyTheme(currentTheme);
+
+            // 2. Botões de Tema
+            document.getElementById('welcomeThemeBtn').addEventListener('click', toggleTheme);
+            document.getElementById('headerThemeBtn').addEventListener('click', toggleTheme);
+
+            // 3. Tela de Boas-Vindas & Perfil
+            document.getElementById('welcomeStartBtn').addEventListener('click', enterStudio);
+            document.getElementById('scribeNameInput').addEventListener('keydown', e => {
+                if (e.key === 'Enter') enterStudio();
+            });
+            document.getElementById('brandProfileBtn').addEventListener('click', openWelcomeScreen);
+
+            // 4. Abas de Navegação
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+            });
+
+            // 5. Controles do Cabeçalho & Modo Livre
+            document.getElementById('hudHeartsBtn').addEventListener('click', refillHearts);
+            document.getElementById('headerFreeModeBtn').addEventListener('click', handleFreeModeToggle);
+            document.getElementById('trilhaFreeModeBtn').addEventListener('click', handleFreeModeToggle);
+
+            // 6. Modal de Lição & Ficha Detalhada
+            document.getElementById('closeLessonBtn').addEventListener('click', closeLessonModal);
+            document.getElementById('closeInspectBtn').addEventListener('click', closeInspectModal);
+            document.getElementById('closeInspectFooterBtn').addEventListener('click', closeInspectModal);
+            document.getElementById('inspectOverlay').addEventListener('click', e => {
+                if (e.target.id === 'inspectOverlay') closeInspectModal();
+            });
+            document.getElementById('inspectInsertBtn').addEventListener('click', () => {
+                if (inspectedGlyphObj) {
+                    builderTokens.push(inspectedGlyphObj);
+                    renderBuilderStage();
+                    closeInspectModal();
+                    closeLessonModal();
+                    switchTab('construtor');
+                    showToast(`Símbolo ${inspectedGlyphObj.glyph} adicionado ao Construtor!`);
+                }
+            });
+
+            // 7. Construtor
+            initCategorySelects();
+            document.getElementById('builderSearch').addEventListener('input', renderBuilderCatalog);
+            document.getElementById('builderCatFilter').addEventListener('change', renderBuilderCatalog);
+            document.getElementById('cartoucheBtn').addEventListener('click', () => {
+                builderCartouche = !builderCartouche;
+                document.getElementById('cartoucheBtn').textContent = builderCartouche ? 'Cartucho: ON' : 'Cartucho: OFF';
+                renderBuilderStage();
+            });
+            document.getElementById('orientBtn').addEventListener('click', () => {
+                builderVertical = !builderVertical;
+                document.getElementById('orientBtn').textContent = builderVertical ? 'Direção: Vertical' : 'Direção: Horizontal';
+                renderBuilderStage();
+            });
+            document.getElementById('builderSpaceBtn').addEventListener('click', () => {
+                builderTokens.push({ isSpace: true });
+                renderBuilderStage();
+            });
+            document.getElementById('builderUndoBtn').addEventListener('click', () => {
+                builderTokens.pop();
+                renderBuilderStage();
+            });
+            document.getElementById('builderClearBtn').addEventListener('click', () => {
+                builderTokens = [];
+                renderBuilderStage();
+            });
+            document.getElementById('builderCopyBtn').addEventListener('click', () => {
+                if (builderTokens.length === 0) {
+                    showToast('Adicione símbolos antes de copiar!');
+                    return;
+                }
+                const str = builderTokens.map(t => t.isSpace ? ' ' : t.glyph).join('');
+                copyTextToClipboard(str);
+            });
+            document.getElementById('builderRandomBtn').addEventListener('click', () => {
+                const ex = COMPOUNDS[Math.floor(Math.random() * COMPOUNDS.length)];
+                builderTokens = Array.from(ex.g).map(ch => GLYPH_MAP[ch] || { glyph: ch, sound: '?', gardiner: '—', meaning: ex.pt });
+                renderBuilderStage();
+                showToast(`Exemplo carregado: ${ex.pt}`);
+            });
+
+            // 8. Verbos & Tempos
+            document.getElementById('verbSearch').addEventListener('input', renderVerbList);
+
+            // 9. Biblioteca
+            document.getElementById('dictSearch').addEventListener('input', renderDictionary);
+            document.getElementById('dictCatFilter').addEventListener('change', renderDictionary);
+            document.getElementById('libModeGlyphs').addEventListener('click', () => {
+                libraryMode = 'glyphs';
+                document.getElementById('libModeGlyphs').className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer btn-primary';
+                document.getElementById('libModeCompounds').className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer theme-subtle';
+                renderDictionary();
+            });
+            document.getElementById('libModeCompounds').addEventListener('click', () => {
+                libraryMode = 'compounds';
+                document.getElementById('libModeCompounds').className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer btn-primary';
+                document.getElementById('libModeGlyphs').className = 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer theme-subtle';
+                renderDictionary();
+            });
+
+            // 10. Assistente Nemes
+            setNemesMood('happy');
+            document.getElementById('nemesFabBtn').addEventListener('click', toggleNemesChat);
+            document.getElementById('nemesFabBadge').addEventListener('click', toggleNemesChat);
+            document.getElementById('nemesCloseBtn').addEventListener('click', toggleNemesChat);
+            document.getElementById('nemesSettingsBtn').addEventListener('click', () => {
+                document.getElementById('nemesSettingsBar').classList.toggle('hidden');
+            });
+            document.getElementById('nemesSaveKeyBtn').addEventListener('click', () => {
+                nemesApiKey = (document.getElementById('nemesApiKeyInput').value || '').trim();
+                safeSetStorage('kemet_gemini_key', nemesApiKey);
+                if (nemesApiKey) {
+                    updateNemesStatus('Gemini IA Local');
+                } else {
+                    updateNemesStatus(window.location.protocol !== 'file:' ? 'IA Online' : 'Modo Offline');
+                }
+                document.getElementById('nemesSettingsBar').classList.add('hidden');
+                showToast(nemesApiKey ? 'Chave Gemini local salva!' : 'Chave local removida.');
+            });
+            if (nemesApiKey) {
+                document.getElementById('nemesApiKeyInput').value = nemesApiKey;
+                updateNemesStatus('Gemini IA Local');
+            } else if (window.location.protocol !== 'file:') {
+                updateNemesStatus('IA Online');
+            }
+            document.getElementById('nemesSendBtn').addEventListener('click', () => {
+                const inp = document.getElementById('nemesInput');
+                const txt = inp.value.trim();
+                if (!txt) return;
+                inp.value = '';
+                processNemesQuery(txt);
+            });
+            document.getElementById('nemesInput').addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    const inp = document.getElementById('nemesInput');
+                    const txt = inp.value.trim();
+                    if (!txt) return;
+                    inp.value = '';
+                    processNemesQuery(txt);
+                }
+            });
+            document.querySelectorAll('.nemes-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const type = chip.getAttribute('data-chip');
+                    const map = {
+                        explicar_licao: 'Pode explicar a lição atual?',
+                        curiosidade: 'Me conta uma curiosidade pra palestra!',
+                        como_ler: 'Como ler hieróglifos?',
+                        modo_livre: 'Como funciona o Modo Livre?'
+                    };
+                    processNemesQuery(map[type] || chip.textContent);
+                });
+            });
+
+            // 11. Renderização inicial completa
+            syncUI();
+            switchTab('trilha');
+            renderUnits();
+            renderBuilderCatalog();
+            renderBuilderStage();
+            renderVerbList();
+            renderPronounBar();
+            renderVerbConjugation();
+            renderDictionary();
+        });
+    })();
+    </script>
+</body>
+</html>
