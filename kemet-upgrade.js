@@ -453,3 +453,1097 @@
             }
 
             .kemet-cover-box {
+                position: relative;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                border-radius: 18px;
+                overflow: hidden;
+                background: linear-gradient(135deg, #163B5C 0%, #1E4E79 52%, #2B2418 100%);
+                border: 1px solid var(--border-color);
+            }
+            .kemet-cover-box::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 46%;
+                background: linear-gradient(to top, rgba(15, 23, 42, 0.65), transparent);
+                z-index: 3;
+                pointer-events: none;
+            }
+            .kemet-cover-doc {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+                text-align: center;
+                background:
+                    radial-gradient(circle at 20% 20%, rgba(229, 185, 76, 0.22), transparent 55%),
+                    linear-gradient(145deg, #142F4B 0%, #1E4E79 55%, #111827 100%);
+            }
+            .kemet-cover-img {
+                position: relative;
+                z-index: 2;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+            .kemet-cover-badge {
+                position: absolute;
+                left: 12px;
+                bottom: 12px;
+                z-index: 5;
+                padding: 5px 12px;
+                border-radius: 999px;
+                background: rgba(15, 23, 42, 0.85);
+                color: #FDE68A;
+                font-size: 11px;
+                font-weight: 800;
+                backdrop-filter: blur(4px);
+                border: 1px solid rgba(229, 185, 76, 0.4);
+            }
+
+            #kemetBottomNav {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 35;
+                background-color: var(--bg-card);
+                border-top: 1px solid var(--border-color);
+                box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+                padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+            }
+            [data-theme="dark"] #kemetBottomNav {
+                box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+            }
+            .kemet-bnav-inner {
+                max-width: 680px;
+                margin: 0 auto;
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                gap: 4px;
+            }
+            .kemet-bnav-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                padding: 7px 4px;
+                border-radius: 14px;
+                color: var(--text-muted);
+                font-size: 11px;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.16s ease;
+                border: none;
+                background: transparent;
+            }
+            .kemet-bnav-btn.active {
+                background-color: var(--lapis-soft);
+                color: var(--lapis);
+                font-weight: 800;
+            }
+            .kemet-bnav-btn svg {
+                width: 20px;
+                height: 20px;
+                stroke-width: 2;
+            }
+
+            #nemesChatPanel { bottom: 84px !important; }
+            #toastContainer { bottom: 84px !important; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // ==================== 4. BARRA INFERIOR FIXA (5 ABAS) ====================
+    function setupBottomNav() {
+        if (document.getElementById("kemetBottomNav")) return;
+
+        const nav = document.createElement("nav");
+        nav.id = "kemetBottomNav";
+        nav.setAttribute("aria-label", "Navegação principal");
+        nav.innerHTML = `
+            <div class="kemet-bnav-inner">
+                <button type="button" class="kemet-bnav-btn" data-btab="inicio">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+                    <span>Início</span>
+                </button>
+                <button type="button" class="kemet-bnav-btn" data-btab="curso">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13.5m0-13.5C10.5 5.1 8.3 4.5 5.5 4.5A2.5 2.5 0 003 7v11.5A2.5 2.5 0 015.5 21c2.8 0 5 .6 6.5 1.75m0-16.5C13.5 5.1 15.7 4.5 18.5 4.5A2.5 2.5 0 0121 7v11.5a2.5 2.5 0 01-2.5 2.5c-2.8 0-5 .6-6.5 1.75"/></svg>
+                    <span>Curso</span>
+                </button>
+                <button type="button" class="kemet-bnav-btn" data-btab="historias">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v13a1 1 0 01-1 1H6a2 2 0 01-2-2V6a2 2 0 012-2zm0 0v14m4-10h5m-5 4h5"/></svg>
+                    <span>Histórias</span>
+                </button>
+                <button type="button" class="kemet-bnav-btn" data-btab="praticar">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l2.651 2.651M7.5 19.5l-4 1 1-4L15.362 5.638a1.875 1.875 0 012.651 0l.35.35a1.875 1.875 0 010 2.651L7.5 19.5z"/></svg>
+                    <span>Praticar</span>
+                </button>
+                <button type="button" class="kemet-bnav-btn" data-btab="criar">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+                    <span>Criar</span>
+                </button>
+            </div>
+        `;
+        document.body.appendChild(nav);
+
+        nav.querySelectorAll(".kemet-bnav-btn").forEach(btn => {
+            btn.addEventListener("click", () => navigateTo(btn.dataset.btab));
+        });
+    }
+
+    function hideAllMainPanels() {
+        document.querySelectorAll("main > .tab-panel, main > .kemet-app-panel").forEach(el => {
+            el.classList.add("hidden");
+            el.classList.remove("block");
+        });
+    }
+
+    function navigateTo(tab, opts) {
+        hideAllMainPanels();
+
+        document.querySelectorAll(".kemet-bnav-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.btab === tab);
+        });
+
+        if (tab === "inicio") {
+            const p = document.getElementById("kemet-panel-inicio");
+            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
+            syncHomeDashboard();
+        } else if (tab === "curso") {
+            const p = document.getElementById("tab-trilha");
+            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
+            applyLevelFilter();
+        } else if (tab === "historias") {
+            const p = document.getElementById("kemet-panel-historias");
+            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
+            if (opts && opts.storyId) openStoryReader(opts.storyId);
+            else renderStoriesList();
+        } else if (tab === "praticar") {
+            const p = document.getElementById("kemet-panel-praticar");
+            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
+            setPracticeView((opts && opts.sub) || "hub", opts && opts.deck);
+        } else if (tab === "criar") {
+            const p = document.getElementById("tab-construtor");
+            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ==================== 5. ABA INÍCIO ====================
+    function setupHomePanel() {
+        const mainEl = document.querySelector("main");
+        if (!mainEl || document.getElementById("kemet-panel-inicio")) return;
+
+        const sec = document.createElement("section");
+        sec.id = "kemet-panel-inicio";
+        sec.className = "kemet-app-panel max-w-2xl mx-auto space-y-4 hidden";
+        sec.innerHTML = `
+            <div class="kemet-hero-banner p-6 space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
+                      style="background: rgba(255,255,255,0.16); color: #FDE68A;">
+                    SEU CURSO • CASA DA VIDA
+                </span>
+                <div>
+                    <h1 id="homeGreeting" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Olá, Escriba!</h1>
+                    <p class="text-sm text-blue-100 mt-1.5 leading-relaxed">
+                        Sua ponte para ler hieróglifos. Curso completo de Escriba Júnior a Faraó, no seu ritmo.
+                    </p>
+                </div>
+                <div class="text-xs text-blue-100 space-y-0.5">
+                    <div class="font-bold">📅 Progresso da jornada: <span id="homeHeroLessons" class="text-amber-300">0 / 90 lições</span></div>
+                    <div class="italic opacity-90">Cada sinal decifrado mantém viva a língua de Kemet.</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="p-3.5 rounded-2xl" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
+                        <div class="flex items-center gap-2 text-2xl font-extrabold">
+                            <span>🔥</span><span id="homeStreakVal">1</span>
+                        </div>
+                        <div class="text-xs text-blue-100 mt-0.5">dias estudados</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
+                        <div class="flex items-center gap-2 text-2xl font-extrabold">
+                            <span>⭐</span><span id="homeXpVal">0</span>
+                        </div>
+                        <div class="text-xs text-blue-100 mt-0.5">XP total</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kemet-app-card kemet-accent-lapis p-5 space-y-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-14 h-14 rounded-full flex items-center justify-center shrink-0"
+                         style="background-color: var(--lapis-soft); border: 2px solid var(--lapis);">
+                        <span class="hiero text-3xl text-lapis">𓆄</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lapis">Continue aprendendo</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                                  style="background-color: var(--lapis); color: #FFFFFF;">Nível 1</span>
+                        </div>
+                        <div class="text-base font-extrabold mt-0.5 truncate">Trilha de Hieróglifos</div>
+                        <div class="flex items-center gap-2 mt-2">
+                            <div class="flex-1 h-2 rounded-full theme-subtle overflow-hidden">
+                                <div id="homeProgressBar" class="h-full rounded-full transition-all duration-300"
+                                     style="width: 0%; background: linear-gradient(90deg, var(--lapis), var(--gold));"></div>
+                            </div>
+                            <span id="homeProgressLabel" class="text-xs font-bold text-muted shrink-0">0/90 · 0%</span>
+                        </div>
+                    </div>
+                </div>
+                <button id="homeContinueBtn" type="button" class="w-full py-3 rounded-full btn-primary text-sm font-extrabold cursor-pointer shadow-sm">
+                    Continuar agora ›
+                </button>
+            </div>
+
+            <div class="kemet-app-card kemet-accent-gold p-5 space-y-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="relative w-14 h-14 rounded-full flex items-center justify-center shrink-0"
+                         style="background-color: var(--gold-soft); border: 2px solid var(--gold);">
+                        <span class="text-2xl">✨</span>
+                        <span class="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold"
+                              style="background-color: var(--lapis); color: #FFFFFF;">20</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold">Revisão inteligente</div>
+                        <div class="text-base font-extrabold mt-0.5">20 verbetes para revisar hoje</div>
+                        <div class="text-xs text-muted mt-0.5">Fixe Faulkner e Papiro d'Orbiney no seu ritmo, sem perder vidas.</div>
+                    </div>
+                </div>
+                <button id="homeReviewBtn" type="button" class="w-full py-3 rounded-full text-sm font-extrabold cursor-pointer shadow-sm"
+                        style="background: linear-gradient(135deg, var(--gold), #A87F1B); color: #FFFFFF;">
+                    Revisar agora ›
+                </button>
+            </div>
+
+            <div class="space-y-2.5 pt-1">
+                <h2 class="text-base font-extrabold px-1">Explore</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="homeExpStories" type="button" class="kemet-app-card p-4 text-left cursor-pointer hover:scale-[1.01]">
+                        <div class="text-xl mb-1">📜</div>
+                        <div class="text-sm font-extrabold">Histórias</div>
+                        <div class="text-xs text-muted mt-0.5">6 capítulos com o Nemes</div>
+                    </button>
+                    <button id="homeExpOstracon" type="button" class="kemet-app-card p-4 text-left cursor-pointer hover:scale-[1.01]">
+                        <div class="text-xl mb-1">✍️</div>
+                        <div class="text-sm font-extrabold">Óstraco</div>
+                        <div class="text-xs text-muted mt-0.5">Desenhe os hieróglifos</div>
+                    </button>
+                    <button id="homeExpCreate" type="button" class="kemet-app-card p-4 text-left cursor-pointer hover:scale-[1.01]">
+                        <div class="text-xl mb-1">𓍷</div>
+                        <div class="text-sm font-extrabold">Cartuchos</div>
+                        <div class="text-xs text-muted mt-0.5">Construtor &amp; Salt 1825</div>
+                    </button>
+                    <button id="homeExpNemes" type="button" class="kemet-app-card p-4 text-left cursor-pointer hover:scale-[1.01]">
+                        <div class="text-xl mb-1">💬</div>
+                        <div class="text-sm font-extrabold">Tutor Nemes</div>
+                        <div class="text-xs text-muted mt-0.5">Tire dúvidas ao vivo</div>
+                    </button>
+                </div>
+            </div>
+        `;
+        mainEl.insertBefore(sec, mainEl.firstChild);
+
+        document.getElementById("homeContinueBtn").addEventListener("click", () => navigateTo("curso"));
+        document.getElementById("homeReviewBtn").addEventListener("click", () => navigateTo("praticar", { sub: "flashcards", deck: "faulkner" }));
+        document.getElementById("homeExpStories").addEventListener("click", () => navigateTo("historias"));
+        document.getElementById("homeExpOstracon").addEventListener("click", () => navigateTo("praticar", { sub: "ostracon" }));
+        document.getElementById("homeExpCreate").addEventListener("click", () => navigateTo("criar"));
+        document.getElementById("homeExpNemes").addEventListener("click", () => {
+            const btn = document.getElementById("nemesHeaderBtn");
+            if (btn) btn.click();
+        });
+
+        ["hudStreak", "hudXp", "overallProgressText", "headerSubtitle"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                new MutationObserver(syncHomeDashboard).observe(el, { childList: true, characterData: true, subtree: true });
+            }
+        });
+        syncHomeDashboard();
+    }
+
+    function syncHomeDashboard() {
+        const streak = (document.getElementById("hudStreak") || {}).textContent || "1";
+        const xp = (document.getElementById("hudXp") || {}).textContent || "0";
+        const progText = (document.getElementById("overallProgressText") || {}).textContent || "0 / 90 lições (0%)";
+        const progBar = document.getElementById("overallProgressBar");
+        const subText = (document.getElementById("headerSubtitle") || {}).textContent || "";
+
+        const namePart = subText.split("•")[0].trim() || "Escriba";
+        const greetEl = document.getElementById("homeGreeting");
+        if (greetEl) greetEl.textContent = `Olá, ${namePart}!`;
+
+        const sEl = document.getElementById("homeStreakVal");
+        const xEl = document.getElementById("homeXpVal");
+        const hlEl = document.getElementById("homeHeroLessons");
+        const plEl = document.getElementById("homeProgressLabel");
+        const pbEl = document.getElementById("homeProgressBar");
+
+        if (sEl) sEl.textContent = streak;
+        if (xEl) xEl.textContent = xp;
+        if (hlEl) hlEl.textContent = progText.replace(/\s*\(.*\)/, "");
+        if (plEl) plEl.textContent = progText.replace(" lições ", " · ").replace(/[()]/g, "");
+        if (pbEl && progBar) pbEl.style.width = progBar.style.width || "0%";
+    }
+
+    // ==================== 6. SESSÕES POR NÍVEIS NA ABA CURSO ====================
+    function setupLevelSessions() {
+        const unitsContainer = document.getElementById("unitsContainer");
+        if (!unitsContainer || document.getElementById("kemetLevelBar")) return;
+
+        const bar = document.createElement("div");
+        bar.id = "kemetLevelBar";
+        bar.className = "kemet-app-card p-4 space-y-3";
+        bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-gold">Sessões por Níveis</div>
+                    <p id="kemetLevelDesc" class="text-xs text-muted mt-0.5">${esc(LEVELS[0].desc)}</p>
+                </div>
+                <button id="kemetTrainThisLevelBtn" type="button"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition hover:scale-[1.02]"
+                    style="background-color: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-color);">
+                    ✏️ Praticar sem questões
+                </button>
+            </div>
+            <div id="kemetLevelPills" class="flex flex-wrap gap-1.5"></div>
+        `;
+        unitsContainer.parentNode.insertBefore(bar, unitsContainer);
+
+        const pillsWrap = document.getElementById("kemetLevelPills");
+        LEVELS.forEach(lv => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.dataset.level = lv.id;
+            btn.className = "kemet-level-pill px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition";
+            btn.textContent = lv.label;
+            btn.addEventListener("click", () => {
+                activeLevelId = lv.id;
+                applyLevelFilter();
+            });
+            pillsWrap.appendChild(btn);
+        });
+
+        document.getElementById("kemetTrainThisLevelBtn").addEventListener("click", () => {
+            const targetDeck = activeLevelId === "all" ? "faulkner" : activeLevelId;
+            navigateTo("praticar", { sub: "flashcards", deck: targetDeck });
+        });
+
+        new MutationObserver(applyLevelFilter).observe(unitsContainer, { childList: true });
+        applyLevelFilter();
+    }
+
+    function applyLevelFilter() {
+        const unitsContainer = document.getElementById("unitsContainer");
+        const descEl = document.getElementById("kemetLevelDesc");
+        if (!unitsContainer) return;
+
+        const lv = LEVELS.find(l => l.id === activeLevelId) || LEVELS[0];
+        if (descEl) descEl.textContent = lv.desc;
+
+        document.querySelectorAll(".kemet-level-pill").forEach(btn => {
+            const isActive = btn.dataset.level === lv.id;
+            btn.classList.toggle("btn-primary", isActive);
+            btn.classList.toggle("theme-subtle", !isActive);
+        });
+
+        Array.from(unitsContainer.children).forEach((child, idx) => {
+            child.style.display = lv.units.includes(idx) ? "" : "none";
+        });
+    }
+
+    // ==================== 7. ABA HISTÓRIAS (6 CAPAS REAIS + LEITOR DO NEMES) ====================
+    function setupStoriesPanel() {
+        const mainEl = document.querySelector("main");
+        if (!mainEl || document.getElementById("kemet-panel-historias")) return;
+
+        const sec = document.createElement("section");
+        sec.id = "kemet-panel-historias";
+        sec.className = "kemet-app-panel max-w-2xl mx-auto space-y-4 hidden";
+        sec.innerHTML = `
+            <div id="storiesListView" class="space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+                        <span>⭐</span><span>Histórias reais da bibliografia</span>
+                    </h2>
+                    <span class="text-xs font-bold text-muted">${STORIES.length} capítulos</span>
+                </div>
+                <div id="storiesCardsGrid" class="space-y-4"></div>
+            </div>
+
+            <div id="storyReaderView" class="hidden space-y-4"></div>
+        `;
+        mainEl.appendChild(sec);
+        renderStoriesList();
+    }
+
+    function renderStoriesList() {
+        const listView = document.getElementById("storiesListView");
+        const readerView = document.getElementById("storyReaderView");
+        const grid = document.getElementById("storiesCardsGrid");
+        if (!listView || !readerView || !grid) return;
+
+        listView.classList.remove("hidden");
+        readerView.classList.add("hidden");
+
+        grid.innerHTML = STORIES.map(st => {
+            const stStatus = storyProgress[st.id];
+            const statusBadge = stStatus === "done"
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--success-bg); color: var(--success);">concluída</span>`
+                : stStatus === "reading"
+                ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold" style="background-color: var(--lapis-soft); color: var(--lapis);">em andamento</span>`
+                : "";
+            const kwCount = Object.keys(st.keywords).length;
+            const btnLabel = stStatus === "reading" ? "Continuar" : stStatus === "done" ? "Reler história" : "Ler história";
+
+            return `
+                <article class="kemet-app-card p-4 sm:p-5 space-y-3.5">
+                    <div class="kemet-cover-box">
+                        <div class="kemet-cover-doc">
+                            <div class="hiero text-3xl sm:text-4xl" style="color: #FDE68A;">${esc(st.coverHiero)}</div>
+                            <div class="text-[11px] font-bold mt-2" style="color: rgba(255,255,255,0.82);">${esc(st.coverCaption)}</div>
+                        </div>
+                        <img src="${esc(st.coverFile)}" alt="${esc(st.title)}" class="kemet-cover-img" style="object-position: ${esc(st.coverPos || "center center")};" onerror="this.style.display='none'">
+                        <span class="kemet-cover-badge">${esc(st.level)} · ${esc(st.duration)}</span>
+                    </div>
+
+                    <div class="space-y-1.5 px-1">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-muted">${esc(st.category)}</span>
+                            ${statusBadge}
+                        </div>
+                        <h3 class="text-lg font-extrabold leading-snug">${esc(st.title)}</h3>
+                        <div class="text-sm italic text-muted">${esc(st.subtitle)}</div>
+                        <p class="text-sm text-muted leading-relaxed pt-1">${esc(st.summary)}</p>
+                        <div class="text-xs font-bold text-muted pt-1">${kwCount} palavras-chave em hieróglifos</div>
+                    </div>
+
+                    <div class="pt-1 px-1">
+                        <button type="button" data-open-story="${esc(st.id)}"
+                            class="px-6 py-2.5 rounded-full btn-primary text-sm font-extrabold cursor-pointer shadow-sm">
+                            ${esc(btnLabel)}
+                        </button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+        grid.querySelectorAll("[data-open-story]").forEach(btn => {
+            btn.addEventListener("click", () => openStoryReader(btn.dataset.openStory));
+        });
+    }
+
+    function openStoryReader(storyId) {
+        const st = STORIES.find(s => s.id === storyId) || STORIES[0];
+        if (storyProgress[st.id] !== "done") saveStoryProgress(st.id, "reading");
+
+        const listView = document.getElementById("storiesListView");
+        const readerView = document.getElementById("storyReaderView");
+        listView.classList.add("hidden");
+        readerView.classList.remove("hidden");
+
+        const keys = Object.keys(st.keywords);
+        const renderedStory = esc(st.storyHtml).replace(/\{\{(\w+)\}\}/g, (_, k) => {
+            const w = st.keywords[k];
+            if (!w) return "";
+            const accent = w.rubric ? "#DC2626" : "var(--lapis)";
+            return `<button type="button" data-word-key="${esc(k)}" class="story-inline-word inline-flex items-baseline gap-1 px-2 py-0.5 mx-0.5 rounded-lg font-extrabold cursor-pointer transition hover:scale-[1.03]" style="background-color: var(--gold-soft); color: ${accent}; border: 1px solid var(--border-color);"><span class="hiero text-lg">${esc(w.g)}</span><span>${esc(w.label)}</span></button>`;
+        });
+
+        const stIndex = STORIES.findIndex(s => s.id === st.id);
+        const nextStory = STORIES[(stIndex + 1) % STORIES.length];
+
+        readerView.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+                <button id="backToStoriesBtn" type="button" class="px-4 py-2 rounded-full theme-card text-xs font-extrabold cursor-pointer">← Voltar às Histórias</button>
+                <span class="text-xs font-bold text-gold">${esc(st.level)} · ${esc(st.duration)}</span>
+            </div>
+
+            <div class="kemet-app-card p-5 space-y-4">
+                <div class="kemet-cover-box">
+                    <div class="kemet-cover-doc">
+                        <div class="hiero text-3xl sm:text-4xl" style="color: #FDE68A;">${esc(st.coverHiero)}</div>
+                        <div class="text-[11px] font-bold mt-2" style="color: rgba(255,255,255,0.82);">${esc(st.coverCaption)}</div>
+                    </div>
+                    <img src="${esc(st.coverFile)}" alt="${esc(st.title)}" class="kemet-cover-img" style="object-position: ${esc(st.coverPos || "center center")};" onerror="this.style.display='none'">
+                    <span class="kemet-cover-badge">${esc(st.category)}</span>
+                </div>
+
+                <div>
+                    <h2 class="text-xl font-extrabold">${esc(st.title)}</h2>
+                    <div class="text-xs font-bold text-lapis mt-0.5">${esc(st.ref)}</div>
+                </div>
+
+                <div class="flex items-start gap-3 p-4 rounded-2xl"
+                     style="background-color: var(--lapis-soft); border: 1px solid var(--border-color);">
+                    <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 overflow-hidden"
+                         style="background: linear-gradient(135deg, #1E4E79, #153655); border: 2px solid var(--gold);">
+                        ${getNemesAvatarHtml()}
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-gold">Nemes narra:</div>
+                        <p class="text-xs sm:text-sm text-muted leading-relaxed mt-0.5">${esc(st.nemesIntro)}</p>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl theme-subtle space-y-2.5">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-muted">Toque nas palavras destacadas para ver o Raio-X hieroglífico:</div>
+                    <p id="readerNarrative" class="text-sm sm:text-base leading-relaxed font-medium">${renderedStory}</p>
+                </div>
+
+                <div id="readerWordXray" class="p-4 rounded-2xl theme-card border-2 space-y-2" style="border-color: var(--gold);"></div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <button id="markStoryDoneBtn" type="button" class="px-4 py-2.5 rounded-full text-xs font-extrabold cursor-pointer"
+                        style="background-color: var(--success-bg); color: var(--success); border: 1px solid var(--border-color);">
+                        ${storyProgress[st.id] === "done" ? "✅ Concluída" : "✅ Marcar como lida"}
+                    </button>
+                    <button id="nextStoryBtn" type="button" class="px-5 py-2.5 rounded-full btn-primary text-xs font-extrabold cursor-pointer">
+                        Próxima: ${esc(nextStory.title.split(":")[0])} →
+                    </button>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("backToStoriesBtn").addEventListener("click", renderStoriesList);
+        document.getElementById("markStoryDoneBtn").addEventListener("click", () => {
+            saveStoryProgress(st.id, "done");
+            openStoryReader(st.id);
+        });
+        document.getElementById("nextStoryBtn").addEventListener("click", () => openStoryReader(nextStory.id));
+
+        readerView.querySelectorAll(".story-inline-word").forEach(btn => {
+            btn.addEventListener("click", () => renderStoryXray(st, btn.dataset.wordKey));
+        });
+
+        renderStoryXray(st, keys[0]);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderStoryXray(st, key) {
+        const w = st.keywords[key];
+        const box = document.getElementById("readerWordXray");
+        if (!w || !box) return;
+
+        box.innerHTML = `
+            <div class="flex items-center gap-3">
+                <div class="hiero text-4xl px-3 py-1 rounded-2xl theme-subtle" style="color: ${w.rubric ? "#DC2626" : "var(--lapis)"};">${esc(w.g)}</div>
+                <div>
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold">Raio-X ${w.rubric ? "• 🔴 Tinta Vermelha (Rubrica)" : ""}</div>
+                    <div class="text-base font-extrabold">${esc(w.pt)} <span class="text-gold">(${esc(w.tr)})</span></div>
+                    <div class="text-xs text-muted">Copta: <strong>${esc(w.coptic)}</strong></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs pt-1">
+                <div class="p-3 rounded-xl theme-subtle">
+                    <div class="font-extrabold text-lapis mb-0.5">🔎 Decomposição</div>
+                    <div class="text-muted">${esc(w.breakdown)}</div>
+                </div>
+                <div class="p-3 rounded-xl theme-subtle">
+                    <div class="font-extrabold text-gold mb-0.5">💬 Nota do Nemes</div>
+                    <div class="text-muted">${esc(w.note)}</div>
+                </div>
+            </div>
+        `;
+    }
+
+    // ==================== 8. ABA PRATICAR ====================
+    function setupPracticePanel() {
+        const mainEl = document.querySelector("main");
+        if (!mainEl || document.getElementById("kemet-panel-praticar")) return;
+
+        const sec = document.createElement("section");
+        sec.id = "kemet-panel-praticar";
+        sec.className = "kemet-app-panel max-w-2xl mx-auto space-y-4 hidden";
+        sec.innerHTML = `
+            <div class="kemet-pill-switch">
+                <button id="switchToPracticeBtn" type="button" class="active">✏️ Praticar</button>
+                <button id="switchToVocabBtn" type="button">📖 Vocabulário</button>
+            </div>
+
+            <div id="practiceHubView" class="space-y-4">
+                <p class="text-xs sm:text-sm text-muted px-1">Treine no seu ritmo, sem questões de prova e sem perder vidas.</p>
+
+                <div class="kemet-app-card kemet-accent-royal p-5 space-y-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                             style="background: rgba(124, 58, 237, 0.14); color: #7C3AED;">🔄</div>
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider" style="color: #7C3AED;">Não esqueça</div>
+                            <h3 class="text-lg font-extrabold leading-tight">Revisão inteligente</h3>
+                        </div>
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Flashcards livres com o dicionário de Faulkner, vocabulário do <em>Conto dos Dois Irmãos</em> e todos os níveis da trilha.
+                    </p>
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full theme-subtle text-xs font-extrabold">20+ verbetes de Faulkner &amp; d'Orbiney</span>
+                    </div>
+                    <button id="openFlashcardsBtn" type="button" class="w-full py-3 rounded-full text-sm font-extrabold text-white cursor-pointer shadow-sm"
+                            style="background: linear-gradient(135deg, #7C3AED, #6D28D9);">
+                        Começar revisão
+                    </button>
+                </div>
+
+                <div class="kemet-app-card kemet-accent-gold p-5 space-y-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                             style="background-color: var(--gold-soft); color: var(--gold);">✍️</div>
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold">Treino rápido</div>
+                            <h3 class="text-lg font-extrabold leading-tight">Prancheta de Óstraco</h3>
+                        </div>
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Desenhe hieróglifos com tinta preta ou vermelha sobre uma guia suave para memorizar o traço como um escriba real.
+                    </p>
+                    <div class="flex items-center gap-2.5">
+                        <select id="hubOstraconSelect" class="px-3.5 py-2.5 rounded-full theme-input text-xs font-bold"></select>
+                        <button id="openOstraconBtn" type="button" class="flex-1 py-2.5 px-4 rounded-full text-sm font-extrabold text-white cursor-pointer shadow-sm"
+                                style="background: linear-gradient(135deg, var(--gold), #A87F1B);">
+                            Começar prática
+                        </button>
+                    </div>
+                </div>
+
+                <div class="kemet-app-card kemet-accent-lapis p-5 space-y-4">
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+                             style="background-color: var(--lapis-soft); color: var(--lapis);">⚡</div>
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase tracking-wider text-lapis">Gramática ativa</div>
+                            <h3 class="text-lg font-extrabold leading-tight">Verbos &amp; Tempos</h3>
+                        </div>
+                    </div>
+                    <p class="text-sm text-muted leading-relaxed">
+                        Conjugador interativo dos 20 verbos essenciais do Egípcio Médio com pronomes sufixos e Regra de Gunn.
+                    </p>
+                    <button id="openVerbsBtn" type="button" class="w-full py-3 rounded-full btn-primary text-sm font-extrabold cursor-pointer shadow-sm">
+                        Abrir conjugador
+                    </button>
+                </div>
+            </div>
+
+            <div id="practiceFlashcardsView" class="hidden space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <button id="fcBackBtn" type="button" class="px-4 py-2 rounded-full theme-card text-xs font-extrabold cursor-pointer">← Voltar</button>
+                    <span id="fcCounter" class="text-xs font-extrabold text-lapis">1 / 13</span>
+                </div>
+                <div class="kemet-app-card p-4 flex flex-wrap items-center justify-between gap-2">
+                    <select id="fcDeckSelect" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl theme-input text-xs font-bold"></select>
+                    <button id="fcShuffleBtn" type="button" class="px-3 py-2 rounded-xl theme-subtle text-xs font-bold cursor-pointer">🔀 Embaralhar</button>
+                </div>
+                <div id="fcCardBox" class="kemet-app-card p-8 text-center cursor-pointer select-none min-h-[260px] flex flex-col items-center justify-center gap-3"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button id="fcPrevBtn" type="button" class="px-4 py-2.5 rounded-full theme-card text-xs font-extrabold cursor-pointer">← Anterior</button>
+                    <div class="flex gap-2">
+                        <button id="fcFlipBtn" type="button" class="px-4 py-2.5 rounded-full btn-primary text-xs font-extrabold cursor-pointer">🔄 Virar</button>
+                        <button id="fcMasterBtn" type="button" class="px-4 py-2.5 rounded-full text-xs font-extrabold cursor-pointer"
+                            style="background-color: var(--success-bg); color: var(--success); border: 1px solid var(--border-color);">✅ Já fixei</button>
+                    </div>
+                    <button id="fcNextBtn" type="button" class="px-4 py-2.5 rounded-full theme-card text-xs font-extrabold cursor-pointer">Próximo →</button>
+                </div>
+            </div>
+
+            <div id="practiceOstraconView" class="hidden space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <button id="ostBackBtn" type="button" class="px-4 py-2 rounded-full theme-card text-xs font-extrabold cursor-pointer">← Voltar</button>
+                    <div id="ostraconTitle" class="text-sm font-extrabold text-gold">Ankh (Vida) — ꜥnḫ</div>
+                </div>
+                <div class="kemet-app-card p-4 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button id="inkBlackBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer btn-primary">⚫ Preta</button>
+                            <button id="inkRedBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer theme-subtle" style="color: #B91C1C;">🔴 Vermelha</button>
+                            <button id="toggleGuideBtn" type="button" class="px-3 py-1.5 rounded-full theme-subtle text-xs font-bold cursor-pointer">👁️ Guia: ON</button>
+                        </div>
+                        <button id="clearCanvasBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer"
+                            style="background-color: var(--danger-bg); color: var(--danger);">Limpar</button>
+                    </div>
+
+                    <div class="relative rounded-2xl overflow-hidden border-2"
+                         style="border-color: var(--gold); background: radial-gradient(circle at center, #FAF3E0 0%, #EFE2C2 100%);">
+                        <div id="ostraconWatermark" class="hiero pointer-events-none select-none absolute inset-0 flex items-center justify-center text-[170px] sm:text-[200px]"
+                             style="color: rgba(30, 78, 121, 0.16);">𓋹</div>
+                        <canvas id="ostraconCanvas" class="relative z-10 w-full h-[300px] sm:h-[340px] block cursor-crosshair" style="touch-action: none;"></canvas>
+                    </div>
+
+                    <div class="flex items-center gap-3 text-xs text-muted">
+                        <label for="brushSizeRange" class="font-bold">Pincel:</label>
+                        <input id="brushSizeRange" type="range" min="2" max="14" value="5" class="accent-amber-600 cursor-pointer">
+                        <span id="brushSizeVal" class="font-extrabold text-lapis">5px</span>
+                    </div>
+
+                    <div id="ostraconPicker" class="grid grid-cols-5 sm:grid-cols-7 gap-1.5 pt-1"></div>
+                </div>
+            </div>
+        `;
+        mainEl.appendChild(sec);
+
+        const verbsTab = document.getElementById("tab-verbos");
+        if (verbsTab && !document.getElementById("verbsBackToPractice")) {
+            const backBar = document.createElement("div");
+            backBar.id = "verbsBackToPractice";
+            backBar.className = "mb-4";
+            backBar.innerHTML = `<button type="button" class="px-4 py-2 rounded-full theme-card text-xs font-extrabold cursor-pointer">← Voltar para Praticar</button>`;
+            backBar.querySelector("button").addEventListener("click", () => navigateTo("praticar", { sub: "hub" }));
+            verbsTab.insertBefore(backBar, verbsTab.firstChild);
+        }
+
+        const hubSel = document.getElementById("hubOstraconSelect");
+        OSTRACON_GLYPHS.forEach((item, idx) => {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = `${item.g} ${item.name}`;
+            hubSel.appendChild(opt);
+        });
+
+        document.getElementById("switchToPracticeBtn").addEventListener("click", () => setPracticeView("hub"));
+        document.getElementById("switchToVocabBtn").addEventListener("click", () => setPracticeView("vocabulario"));
+        document.getElementById("openFlashcardsBtn").addEventListener("click", () => setPracticeView("flashcards", "faulkner"));
+        document.getElementById("openOstraconBtn").addEventListener("click", () => {
+            selectOstraconGlyph(Number(hubSel.value) || 0);
+            setPracticeView("ostracon");
+        });
+        document.getElementById("openVerbsBtn").addEventListener("click", () => setPracticeView("verbos"));
+        document.getElementById("fcBackBtn").addEventListener("click", () => setPracticeView("hub"));
+        document.getElementById("ostBackBtn").addEventListener("click", () => setPracticeView("hub"));
+
+        initFlashcards();
+        initOstracon();
+    }
+
+    function setPracticeView(mode, optionalDeck) {
+        const pPanel = document.getElementById("kemet-panel-praticar");
+        const hub = document.getElementById("practiceHubView");
+        const fc = document.getElementById("practiceFlashcardsView");
+        const ost = document.getElementById("practiceOstraconView");
+        const verbsTab = document.getElementById("tab-verbos");
+        const bibTab = document.getElementById("tab-biblioteca");
+        const swP = document.getElementById("switchToPracticeBtn");
+        const swV = document.getElementById("switchToVocabBtn");
+
+        [hub, fc, ost].forEach(el => el && el.classList.add("hidden"));
+        if (verbsTab) { verbsTab.classList.add("hidden"); verbsTab.classList.remove("block"); }
+        if (bibTab) { bibTab.classList.add("hidden"); bibTab.classList.remove("block"); }
+
+        if (swP && swV) {
+            swP.classList.toggle("active", mode !== "vocabulario");
+            swV.classList.toggle("active", mode === "vocabulario");
+        }
+
+        if (mode === "vocabulario") {
+            if (pPanel) { pPanel.classList.remove("hidden"); pPanel.classList.add("block"); }
+            if (bibTab) { bibTab.classList.remove("hidden"); bibTab.classList.add("block"); bibTab.style.marginTop = "16px"; }
+        } else if (mode === "verbos") {
+            if (pPanel) { pPanel.classList.add("hidden"); pPanel.classList.remove("block"); }
+            if (verbsTab) { verbsTab.classList.remove("hidden"); verbsTab.classList.add("block"); }
+        } else if (mode === "flashcards") {
+            if (pPanel) { pPanel.classList.remove("hidden"); pPanel.classList.add("block"); }
+            if (fc) fc.classList.remove("hidden");
+            if (optionalDeck && FLASHCARD_DECKS[optionalDeck]) {
+                const sel = document.getElementById("fcDeckSelect");
+                if (sel) sel.value = optionalDeck;
+                loadDeck(optionalDeck);
+            }
+        } else if (mode === "ostracon") {
+            if (pPanel) { pPanel.classList.remove("hidden"); pPanel.classList.add("block"); }
+            if (ost) ost.classList.remove("hidden");
+            setTimeout(resizeOstraconCanvas, 40);
+        } else {
+            if (pPanel) { pPanel.classList.remove("hidden"); pPanel.classList.add("block"); }
+            if (hub) hub.classList.remove("hidden");
+        }
+    }
+
+    // ==================== 9. FLASHCARDS & ÓSTRACO ====================
+    function initFlashcards() {
+        const sel = document.getElementById("fcDeckSelect");
+        if (!sel) return;
+        Object.keys(FLASHCARD_DECKS).forEach(key => {
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.textContent = FLASHCARD_DECKS[key].title;
+            sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => loadDeck(sel.value));
+        document.getElementById("fcCardBox").addEventListener("click", flipCard);
+        document.getElementById("fcFlipBtn").addEventListener("click", flipCard);
+        document.getElementById("fcPrevBtn").addEventListener("click", () => {
+            cardIndex = (cardIndex - 1 + deckCards.length) % deckCards.length;
+            cardFlipped = false;
+            renderFlashcard();
+        });
+        document.getElementById("fcNextBtn").addEventListener("click", () => {
+            cardIndex = (cardIndex + 1) % deckCards.length;
+            cardFlipped = false;
+            renderFlashcard();
+        });
+        document.getElementById("fcShuffleBtn").addEventListener("click", () => {
+            for (let i = deckCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deckCards[i], deckCards[j]] = [deckCards[j], deckCards[i]];
+            }
+            cardIndex = 0;
+            cardFlipped = false;
+            renderFlashcard();
+        });
+        document.getElementById("fcMasterBtn").addEventListener("click", () => {
+            const c = deckCards[cardIndex];
+            if (!c) return;
+            const id = currentDeckKey + ":" + c.tr;
+            if (masteredKeys.has(id)) masteredKeys.delete(id);
+            else masteredKeys.add(id);
+            renderFlashcard();
+        });
+        loadDeck("faulkner");
+    }
+
+    function loadDeck(key) {
+        currentDeckKey = key;
+        deckCards = FLASHCARD_DECKS[key].cards.slice();
+        cardIndex = 0;
+        cardFlipped = false;
+        renderFlashcard();
+    }
+
+    function flipCard() {
+        cardFlipped = !cardFlipped;
+        renderFlashcard();
+    }
+
+    function renderFlashcard() {
+        const box = document.getElementById("fcCardBox");
+        const counter = document.getElementById("fcCounter");
+        const masterBtn = document.getElementById("fcMasterBtn");
+        const card = deckCards[cardIndex];
+        if (!box || !card) return;
+
+        const id = currentDeckKey + ":" + card.tr;
+        const isMastered = masteredKeys.has(id);
+        counter.textContent = `${cardIndex + 1} / ${deckCards.length} • ${masteredKeys.size} fixados`;
+        masterBtn.textContent = isMastered ? "↩️ Rever depois" : "✅ Já fixei";
+
+        if (!cardFlipped) {
+            box.innerHTML = `
+                <span class="px-3 py-1 rounded-full text-[11px] font-extrabold"
+                      style="background-color: var(--lapis-soft); color: var(--lapis);">${esc(card.tag)}</span>
+                <div class="hiero text-6xl sm:text-7xl text-lapis my-2">${esc(card.g)}</div>
+                <div class="text-xs font-bold text-muted">Toque no cartão para revelar a leitura e a dica do Nemes</div>
+                ${isMastered ? "<span class=\"text-xs font-extrabold\" style=\"color: var(--success);\">✅ Marcado como fixado</span>" : ""}
+            `;
+        } else {
+            box.innerHTML = `
+                <span class="px-3 py-1 rounded-full text-[11px] font-extrabold"
+                      style="background-color: var(--gold-soft); color: var(--gold);">${esc(FLASHCARD_DECKS[currentDeckKey].source)}</span>
+                <div class="hiero text-4xl text-lapis">${esc(card.g)}</div>
+                <div class="text-xl font-extrabold text-gold">${esc(card.tr)}</div>
+                <div class="text-base font-extrabold">${esc(card.pt)}</div>
+                <p class="text-xs text-muted max-w-md leading-relaxed mt-1">💬 <strong>Nemes:</strong> ${esc(card.tip)}</p>
+            `;
+        }
+    }
+
+    let canvasEl, ctx, isDrawing = false;
+
+    function initOstracon() {
+        const picker = document.getElementById("ostraconPicker");
+        canvasEl = document.getElementById("ostraconCanvas");
+        if (!picker || !canvasEl) return;
+        ctx = canvasEl.getContext("2d");
+
+        OSTRACON_GLYPHS.forEach((item, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "p-1.5 rounded-xl theme-subtle hover:scale-105 transition cursor-pointer text-center";
+            b.innerHTML = `<div class="hiero text-2xl text-lapis">${esc(item.g)}</div><div class="text-[9px] font-bold text-muted truncate">${esc(item.tr)}</div>`;
+            b.addEventListener("click", () => selectOstraconGlyph(idx));
+            picker.appendChild(b);
+        });
+
+        document.getElementById("inkBlackBtn").addEventListener("click", () => {
+            inkColor = "#1F242B";
+            document.getElementById("inkBlackBtn").classList.add("btn-primary");
+            document.getElementById("inkBlackBtn").classList.remove("theme-subtle");
+            document.getElementById("inkRedBtn").classList.remove("btn-primary");
+            document.getElementById("inkRedBtn").classList.add("theme-subtle");
+        });
+        document.getElementById("inkRedBtn").addEventListener("click", () => {
+            inkColor = "#B91C1C";
+            document.getElementById("inkRedBtn").classList.add("btn-primary");
+            document.getElementById("inkRedBtn").classList.remove("theme-subtle");
+            document.getElementById("inkBlackBtn").classList.remove("btn-primary");
+            document.getElementById("inkBlackBtn").classList.add("theme-subtle");
+        });
+        document.getElementById("toggleGuideBtn").addEventListener("click", (e) => {
+            showOstraconGuide = !showOstraconGuide;
+            document.getElementById("ostraconWatermark").style.opacity = showOstraconGuide ? "1" : "0";
+            e.target.textContent = showOstraconGuide ? "👁️ Guia: ON" : "🙈 Guia: OFF";
+        });
+        document.getElementById("clearCanvasBtn").addEventListener("click", clearOstracon);
+        document.getElementById("brushSizeRange").addEventListener("input", (e) => {
+            brushSize = Number(e.target.value);
+            document.getElementById("brushSizeVal").textContent = brushSize + "px";
+        });
+
+        const getPos = (e) => {
+            const rect = canvasEl.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        };
+
+        canvasEl.addEventListener("pointerdown", (e) => {
+            isDrawing = true;
+            canvasEl.setPointerCapture(e.pointerId);
+            const p = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.strokeStyle = inkColor;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+        });
+        canvasEl.addEventListener("pointermove", (e) => {
+            if (!isDrawing) return;
+            const p = getPos(e);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+        });
+        canvasEl.addEventListener("pointerup", () => { isDrawing = false; });
+        canvasEl.addEventListener("pointercancel", () => { isDrawing = false; });
+        window.addEventListener("resize", resizeOstraconCanvas);
+        selectOstraconGlyph(0);
+    }
+
+    function resizeOstraconCanvas() {
+        if (!canvasEl || !ctx) return;
+        const rect = canvasEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvasEl.width = Math.round(rect.width * dpr);
+        canvasEl.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function clearOstracon() {
+        if (!canvasEl || !ctx) return;
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+        ctx.restore();
+    }
+
+    function selectOstraconGlyph(idx) {
+        const item = OSTRACON_GLYPHS[idx] || OSTRACON_GLYPHS[0];
+        document.getElementById("ostraconWatermark").textContent = item.g;
+        document.getElementById("ostraconTitle").textContent = `${item.name} — ${item.tr}`;
+        clearOstracon();
+    }
+
+    // ==================== 10. GALERIA DE CARTUCHOS (NA ABA CRIAR / CONSTRUTOR) ====================
+    function setupCartouchesInBuilder() {
+        const builderTab = document.getElementById("tab-construtor");
+        if (!builderTab || document.getElementById("kemetSaltCartouchesCard")) return;
+
+        const card = document.createElement("div");
+        card.id = "kemetSaltCartouchesCard";
+        card.className = "kemet-app-card p-5 mt-5 space-y-4";
+        card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold">Decifração Histórica • Young, Champollion &amp; Henry Salt (1825)</span>
+                    <h3 class="text-base font-extrabold">Galeria de Cartuchos Reais — Soletração Sinal por Sinal</h3>
+                </div>
+                <div id="saltCartoucheBtns" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div id="saltCartoucheView" class="p-4 sm:p-5 rounded-2xl theme-subtle space-y-4"></div>
+        `;
+        builderTab.appendChild(card);
+
+        const btns = document.getElementById("saltCartoucheBtns");
+        SALT_CARTOUCHES.forEach((c, idx) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "salt-btn px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition";
+            b.textContent = c.name.split(" (")[0];
+            b.addEventListener("click", () => renderSaltCartouche(idx));
+            btns.appendChild(b);
+        });
+        renderSaltCartouche(0);
+    }
+
+    function renderSaltCartouche(idx) {
+        const c = SALT_CARTOUCHES[idx];
+        document.querySelectorAll(".salt-btn").forEach((b, i) => {
+            b.classList.toggle("btn-primary", i === idx);
+            b.classList.toggle("theme-subtle", i !== idx);
+        });
+
+        const lettersHtml = c.letters.map(l => `
+            <div class="px-2.5 py-1.5 rounded-xl theme-card text-center min-w-[54px]">
+                <div class="hiero text-2xl text-lapis">${esc(l.g)}</div>
+                <div class="text-[11px] font-extrabold text-gold">${esc(l.v)}</div>
+            </div>
+        `).join("");
+
+        const view = document.getElementById("saltCartoucheView");
+        view.innerHTML = `
+            <div class="flex flex-col items-center gap-2 text-center">
+                <span class="text-[11px] font-extrabold text-muted">${esc(c.era)}</span>
+                <div class="text-xs font-bold text-lapis">${esc(c.prefix)}</div>
+                <div class="cartouche-frame inline-flex items-center justify-center">
+                    <span class="hiero text-3xl sm:text-4xl text-lapis">${esc(c.glyphs)}</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2 mt-1">
+                    <span class="text-base font-extrabold text-gold">${esc(c.name)}</span>
+                    <button id="copySaltCartoucheBtn" type="button" class="px-3 py-1 rounded-full btn-primary text-[11px] font-bold cursor-pointer">📋 Copiar</button>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">${lettersHtml}</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+                <div class="p-3.5 rounded-xl theme-card">
+                    <div class="font-extrabold text-lapis mb-1">📜 Na descoberta de Henry Salt (1825)</div>
+                    <p class="text-muted">${esc(c.saltNote)}</p>
+                </div>
+                <div class="p-3.5 rounded-xl theme-card">
+                    <div class="font-extrabold text-gold mb-1">🔎 Visão Atual da Egiptologia</div>
+                    <p class="text-muted">${esc(c.modernNote)}</p>
+                </div>
+            </div>
+        `;
+        const copyBtn = document.getElementById("copySaltCartoucheBtn");
+        if (copyBtn) copyBtn.addEventListener("click", () => copyText(c.glyphs, "Cartucho copiado: "));
+    }
+
+    // ==================== 11. BOOT BLINDADO ====================
+    let booted = false;
+    function boot() {
+        if (booted) return;
+        booted = true;
+        try { injectAppStyles(); } catch (e) { console.error("[Kemet v5] CSS:", e); }
+        try { setupBottomNav(); } catch (e) { console.error("[Kemet v5] BottomNav:", e); }
+        try { setupHomePanel(); } catch (e) { console.error("[Kemet v5] Início:", e); }
+        try { setupLevelSessions(); } catch (e) { console.error("[Kemet v5] Níveis:", e); }
+        try { setupStoriesPanel(); } catch (e) { console.error("[Kemet v5] Histórias:", e); }
+        try { setupPracticePanel(); } catch (e) { console.error("[Kemet v5] Praticar:", e); }
+        try { setupCartouchesInBuilder(); } catch (e) { console.error("[Kemet v5] Cartuchos:", e); }
+        try { navigateTo("inicio"); } catch (e) { console.error("[Kemet v5] Nav:", e); }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+    } else {
+        boot();
+    }
+    window.addEventListener("load", boot);
+})();
