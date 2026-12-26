@@ -1,5 +1,5 @@
 /* ============================================================================
-   KEMET STUDIO — LAYOUT APP NATIVO (CORES OFICIAIS) + BIBLIOGRAFIAS (v4)
+   KEMET STUDIO — LAYOUT APP NATIVO + 6 CAPAS REAIS + BIBLIOGRAFIAS (v5)
    Preserva intactos: 820 questões, 1.072 símbolos de Gardiner, Nemes e Supabase.
    ============================================================================ */
 (function () {
@@ -108,14 +108,15 @@
         }
     };
 
-    // Histórias com capas reais dos PDFs (capa-1.jpg ... capa-5.jpg) + fallback documental sem IA
+    // 6 Histórias com as 6 capas reais (Capa1.jpg a Capa6.jpg) + enquadramento ajustado
     const STORIES = [
         {
             id: "irmaos-1",
             level: "Nível 1",
             duration: "3 min",
             category: "Papiro d'Orbiney",
-            coverFile: "capa-1.jpg",
+            coverFile: "Capa1.jpg",
+            coverPos: "center 40%",
             coverHiero: "𓐍𓂋𓇋𓂋 𓌢𓈖𓀀𓏥𓏤𓏤",
             coverCaption: "Papiro d'Orbiney • Pág. I (Moldenke, 1898)",
             title: "Snwy: Anúbis e Bata",
@@ -138,7 +139,8 @@
             level: "Nível 1",
             duration: "3 min",
             category: "Papiro d'Orbiney",
-            coverFile: "capa-2.jpg",
+            coverFile: "Capa5.jpg",
+            coverPos: "center 45%",
             coverHiero: "𓇳𓅃𓈌𓀭 𓈗𓉻 𓅓𓋴𓎛𓆊𓏥",
             coverCaption: "Papiro d'Orbiney • Págs. IV–VI (Moldenke, 1898)",
             title: "Mw ꜥꜣ: O Rio de Crocodilos",
@@ -159,7 +161,8 @@
             level: "Nível 2",
             duration: "4 min",
             category: "Mitologia & Contos",
-            coverFile: "capa-3.jpg",
+            coverFile: "Capa2.jpg",
+            coverPos: "center 35%",
             coverHiero: "𓄣𓏤𓆑 𓂝𓈙𓆭 𓉗𓏏𓅃𓁐𓏥",
             coverCaption: "Papiro d'Orbiney • Págs. VII–IX (Moldenke, 1898)",
             title: "Ỉb=f: O Coração na Árvore",
@@ -181,7 +184,8 @@
             level: "Nível 3",
             duration: "4 min",
             category: "Escribas & Colofão",
-            coverFile: "capa-4.jpg",
+            coverFile: "Capa3.jpg",
+            coverPos: "center 30%",
             coverHiero: "𓇋𓅱𓊪𓅱 𓅓𓊵𓏏𓊪 𓇋𓈖𓈖𓄿𓀀",
             coverCaption: "Papiro d'Orbiney • Pág. XIX (Moldenke, 1898)",
             title: "Ỉw=f pw: O Colofão de Annana",
@@ -204,7 +208,8 @@
             level: "Nível 4",
             duration: "3 min",
             category: "História da Decifração",
-            coverFile: "capa-5.jpg",
+            coverFile: "Capa4.jpg",
+            coverPos: "center 22%",
             coverHiero: "𓇳𓅭 𓍷 𓏏𓄿𓉔𓄿𓂋𓈎𓄿",
             coverCaption: "Tábua de Abidos & Cartuchos • Henry Salt (1825)",
             title: "Zꜣ Rꜥ: O Segredo de Abidos",
@@ -212,13 +217,35 @@
             summary: "A corrida científica de 1818 a 1825 que provou que os cartuchos dos faraós antigos e núbios também usavam sinais fonéticos.",
             ref: "Henry Salt (1825) • Essay on Dr. Young's and M. Champollion's Phonetic System",
             nemesIntro: "Muita gente achava em 1822 que hieróglifos só tinham letras fonéticas para nomes gregos e romanos. Mas Henry Salt, explorando templos no Alto Egito e na Núbia, provou o contrário:",
-            storyHtml: "Ao comparar o cartucho de {{ptolomeu}} com o de Cleópatra, os pesquisadores notaram que o ganso e o disco solar antes do nome real não eram apenas filho de, mas sim {{filhosol}}. Logo depois, Salt leu nas paredes de Medinet Habu o nome do rei núbio {{taharqa}} e em Elefantina o de {{psametico}}, provando que a escrita fonética já brilhava séculos antes dos gregos — assim como os sinais que sobreviveram até o {{copta}}!",
+            storyHtml: "Ao comparar o cartucho de {{ptolomeu}} com o de Cleópatra, os pesquisadores notaram que o ganso e o disco solar antes do nome real não eram apenas filho de, mas sim {{filhosol}}. Logo depois, Salt leu nas paredes de Medinet Habu o nome do rei núbio {{taharqa}} e em Elefantina o de {{psametico}}, provando que a escrita fonética já brilhava séculos antes dos gregos!",
             keywords: {
                 ptolomeu: { label: "Ptolomeu", g: "𓊪𓏏𓍯𓃭𓅓𓇌𓋴", tr: "P-t-o-l-m-y-s", pt: "Ptolomeu (Pedra de Roseta)", rubric: false, breakdown: "𓊪(P) 𓏏(T) 𓍯(O) 𓃭(L) 𓅓(M) 𓇌(I) 𓋴(S)", coptic: "— (grego em hieróglifos)", note: "Ponto de partida de Thomas Young e Champollion na Pedra de Roseta." },
                 filhosol: { label: "Filho do Sol", g: "𓇳𓅭", tr: "zꜣ Rꜥ", pt: "Filho de Rá / Filho do Sol", rubric: false, breakdown: "𓇳 (Rá = Sol, escrito antes por honra) + 𓅭 (ganso = zꜣ, filho)", coptic: "— (título real)", note: "Descoberta célebre de Salt (1825): corresponde exatamente ao grego Υιος Ηλιου da Pedra de Roseta!" },
                 taharqa: { label: "Taharqa", g: "𓏏𓄿𓉔𓄿𓂋𓈎𓄿", tr: "T-a-h-a-r-q-a", pt: "Faraó Taharqa (25ª Dinastia)", rubric: false, breakdown: "𓏏(T) 𓄿(A) 𓉔(H) 𓄿(A) 𓂋(R) 𓈎(Q) 𓄿(A)", coptic: "— (rei kushita)", note: "Confirmou em 1825 a historicidade do rei Tirhakah citado no Livro dos Reis e em Isaías." },
-                psametico: { label: "Psamético", g: "𓊪𓋴𓅓𓍿𓎡", tr: "P-s-m-t-k", pt: "Psamético (26ª Dinastia)", rubric: false, breakdown: "𓊪(P) 𓋴(S) 𓅓(M) 𓍿(T/TJ) 𓎡(K)", coptic: "— (Período Saíta)", note: "Sob Psamético I (~650 a.C.), a escrita demótica começou a se consolidar a partir do hierático." },
-                copta: { label: "alfabeto copta", g: "𓈙 𓆑 𓎛 𓆓", tr: "ϣ ϥ ϩ ϫ", pt: "Sinais egípcios no Copta (Roberson)", rubric: false, breakdown: "𓈙→ϣ (sh), 𓆑→ϥ (f), 𓎛→ϩ (h), 𓆓→ϫ (dj)", coptic: "7 letras herdadas do demótico", note: "Como explica Joshua Roberson (2018), sete sinais cursivos deram origem às letras extras do copta!" }
+                psametico: { label: "Psamético", g: "𓊪𓋴𓅓𓍿𓎡", tr: "P-s-m-t-k", pt: "Psamético (26ª Dinastia)", rubric: false, breakdown: "𓊪(P) 𓋴(S) 𓅓(M) 𓍿(T/TJ) 𓎡(K)", coptic: "— (Período Saíta)", note: "Sob Psamético I (~650 a.C.), a escrita demótica começou a se consolidar a partir do hierático." }
+            }
+        },
+        {
+            id: "roberson-hieratico",
+            level: "Nível 5",
+            duration: "3 min",
+            category: "Casa da Vida • Hierático",
+            coverFile: "Capa6.jpg",
+            coverPos: "center 26%",
+            coverHiero: "𓏞 𓉐𓋹 𓅓𓆓𓄿𓏏𓏛",
+            coverCaption: "Ofício do Escriba • Roberson (2018) & Faulkner",
+            title: "Pr-ꜥnḫ: O Pincel dos Escribas",
+            subtitle: "Dos hieróglifos de pedra ao hierático e ao copta",
+            summary: "Como funcionava a escrita cursiva do dia a dia nos papiros e óstracos — sempre da direita para a esquerda — e seus sinais vivos no copta.",
+            ref: "Joshua A. Roberson (2018) • A Very Brief Introduction to Hieratic & Faulkner",
+            nemesIntro: "Nos templos a gente esculpia hieróglifos para durar a eternidade, mas no corre-corre do dia a dia ninguém tinha tempo de desenhar uma coruja perfeita a cada frase! Era aí que entrava o hierático:",
+            storyHtml: "Na {{casadavida}}, cada {{escriba}} sentava com seu pincel de junco e tinta preta e vermelha sobre um {{papiro}} ou óstraco, escrevendo a forma cursiva sempre da direita para a esquerda. Para ganhar velocidade, eles usavam o traço global dos sinais, datavam cartas pelo {{anoreinado}} do faraó e criaram formas tão marcantes que sete sinais egípcios chegaram vivos até o {{copta}}!",
+            keywords: {
+                casadavida: { label: "Casa da Vida", g: "𓉐𓋹", tr: "Pr-ꜥnḫ", pt: "Casa da Vida (scriptorium)", rubric: false, breakdown: "𓉐 (pr = casa) + 𓋹 (ꜥnḫ = vida)", coptic: "— (Faulkner p. 110)", note: "O centro intelectual dos templos onde literatura, medicina, astronomia e rituais eram copiados." },
+                escriba: { label: "escriba", g: "𓏞", tr: "sš", pt: "Escriba / Escrever", rubric: false, breakdown: "𓏞 (paleta com dois potes de tinta, pote de água e estojo de juncos)", coptic: "sah (ⲥⲁϩ)", note: "Repare na capa: o escriba até guarda pincéis reservas presos atrás da orelha!" },
+                papiro: { label: "papiro", g: "𓅓𓆓𓄿𓏏𓏛", tr: "mḏꜣt", pt: "Rolo de papiro / Livro", rubric: false, breakdown: "𓅓 (m) + 𓆓 (ḏ) + 𓄿 (ꜣ) + 𓏏 (t) + 𓏛 (rolo selado)", coptic: "— (Faulkner p. 152)", note: "O hierático nasceu já na 4ª Dinastia (reinado de Quéops) para agilizar registros em papiro e óstracos." },
+                anoreinado: { label: "ano de reinado", g: "𓆳𓊗", tr: "ḥꜣt-sp", pt: "Ano de reinado (data oficial)", rubric: true, breakdown: "𓆳 (ramo de palmeira = ano) + 𓊗 (vez/ocasião)", coptic: "— (Roberson §8)", note: "As datas oficiais seguiam a ordem: Ano de reinado → Mês (1–4) → Estação (ꜣḫt, prt ou šmw) → Dia (1–30)." },
+                copta: { label: "alfabeto copta", g: "𓈙 𓆑 𓎛 𓆓", tr: "ϣ ϥ ϩ ϫ", pt: "Sinais egípcios no Copta", rubric: false, breakdown: "𓈙→ϣ (sh), 𓆑→ϥ (f), 𓐍→ϧ (kh), 𓎛→ϩ (h), 𓆓→ϫ (dj), 𓈎→ϭ (ch), 𓏙→ϯ (ti)", coptic: "7 letras herdadas (Roberson Tab. 1)", note: "Quando o Egito adotou o alfabeto grego, pegou 7 sinais do demótico (vindos do hierático!) para sons que não existiam no grego." }
             }
         }
     ];
@@ -304,15 +331,12 @@
     ];
 
     // ==================== 2. ESTADO INTERNO ====================
-    let activeBottomTab = "inicio";
     let activeLevelId = "all";
-    let practiceMode = "hub"; // "hub" | "flashcards" | "ostracon" | "verbos" | "vocabulario"
     let currentDeckKey = "faulkner";
     let deckCards = [];
     let cardIndex = 0;
     let cardFlipped = false;
     let masteredKeys = new Set();
-    let activeStoryId = null;
     let showOstraconGuide = true;
     let inkColor = "#1F242B";
     let brushSize = 5;
@@ -320,7 +344,7 @@
 
     function loadStoryProgress() {
         try {
-            return JSON.parse(localStorage.getItem("kemet_story_progress_v4") || "{}");
+            return JSON.parse(localStorage.getItem("kemet_story_progress_v5") || "{}");
         } catch (e) {
             return {};
         }
@@ -329,7 +353,7 @@
     function saveStoryProgress(id, status) {
         storyProgress[id] = status;
         try {
-            localStorage.setItem("kemet_story_progress_v4", JSON.stringify(storyProgress));
+            localStorage.setItem("kemet_story_progress_v5", JSON.stringify(storyProgress));
         } catch (e) { /* ignore */ }
     }
 
@@ -375,17 +399,12 @@
         const style = document.createElement("style");
         style.id = "kemetAppLayoutCss";
         style.textContent = `
-            /* Espaço extra para a barra inferior fixa */
             main {
                 padding-bottom: 104px !important;
             }
-
-            /* Cabeçalho limpo estilo app: esconde o nav antigo do topo (agora fica na barra inferior) */
             #mainNav {
                 display: none !important;
             }
-
-            /* Cards modernos arredondados com faixa lateral colorida (mantendo cores do tema) */
             .kemet-app-card {
                 background-color: var(--bg-card);
                 border: 1px solid var(--border-color);
@@ -393,17 +412,10 @@
                 box-shadow: var(--shadow-sm);
                 transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
             }
-            .kemet-accent-lapis {
-                border-left: 5px solid var(--lapis) !important;
-            }
-            .kemet-accent-gold {
-                border-left: 5px solid var(--gold) !important;
-            }
-            .kemet-accent-royal {
-                border-left: 5px solid #7C3AED !important;
-            }
+            .kemet-accent-lapis { border-left: 5px solid var(--lapis) !important; }
+            .kemet-accent-gold { border-left: 5px solid var(--gold) !important; }
+            .kemet-accent-royal { border-left: 5px solid #7C3AED !important; }
 
-            /* Hero do Início nas cores oficiais do Kemet Studio */
             .kemet-hero-banner {
                 background: linear-gradient(135deg, #1E4E79 0%, #163B5C 58%, #235A8C 100%);
                 color: #FFFFFF;
@@ -417,7 +429,6 @@
                 box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
             }
 
-            /* Switcher em pílula estilo app (Praticar | Vocabulário) */
             .kemet-pill-switch {
                 display: grid;
                 grid-template-columns: 1fr 1fr;
@@ -441,284 +452,4 @@
                 box-shadow: var(--shadow-sm);
             }
 
-            /* Capa documental (fallback sem IA caso o JPG real ainda não tenha sido subido) */
             .kemet-cover-box {
-                position: relative;
-                width: 100%;
-                aspect-ratio: 16 / 9;
-                border-radius: 18px;
-                overflow: hidden;
-                background: linear-gradient(135deg, #163B5C 0%, #1E4E79 52%, #2B2418 100%);
-                border: 1px solid var(--border-color);
-            }
-            .kemet-cover-doc {
-                position: absolute;
-                inset: 0;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                padding: 16px;
-                text-align: center;
-                background:
-                    radial-gradient(circle at 20% 20%, rgba(229, 185, 76, 0.22), transparent 55%),
-                    linear-gradient(145deg, #142F4B 0%, #1E4E79 55%, #111827 100%);
-            }
-            .kemet-cover-img {
-                position: relative;
-                z-index: 2;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                display: block;
-            }
-            .kemet-cover-badge {
-                position: absolute;
-                left: 12px;
-                bottom: 12px;
-                z-index: 5;
-                padding: 5px 12px;
-                border-radius: 999px;
-                background: rgba(15, 23, 42, 0.82);
-                color: #FDE68A;
-                font-size: 11px;
-                font-weight: 800;
-                backdrop-filter: blur(4px);
-                border: 1px solid rgba(229, 185, 76, 0.35);
-            }
-
-            /* Barra inferior fixa estilo app nativo */
-            #kemetBottomNav {
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                z-index: 35;
-                background-color: var(--bg-card);
-                border-top: 1px solid var(--border-color);
-                box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
-                padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-            }
-            [data-theme="dark"] #kemetBottomNav {
-                box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
-            }
-            .kemet-bnav-inner {
-                max-width: 680px;
-                margin: 0 auto;
-                display: grid;
-                grid-template-columns: repeat(5, 1fr);
-                gap: 4px;
-            }
-            .kemet-bnav-btn {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 2px;
-                padding: 7px 4px;
-                border-radius: 14px;
-                color: var(--text-muted);
-                font-size: 11px;
-                font-weight: 700;
-                cursor: pointer;
-                transition: all 0.16s ease;
-                border: none;
-                background: transparent;
-            }
-            .kemet-bnav-btn.active {
-                background-color: var(--lapis-soft);
-                color: var(--lapis);
-                font-weight: 800;
-            }
-            .kemet-bnav-btn svg {
-                width: 20px;
-                height: 20px;
-                stroke-width: 2;
-            }
-
-            /* Ajusta chat do Nemes para não ficar atrás da barra inferior */
-            #nemesChatPanel {
-                bottom: 84px !important;
-            }
-            #toastContainer {
-                bottom: 84px !important;
-            }
-        `;
-        document.head.appendChild(style);
-    }
-
-    // ==================== 4. BARRA INFERIOR FIXA (5 ABAS) ====================
-    function setupBottomNav() {
-        if (document.getElementById("kemetBottomNav")) return;
-
-        const nav = document.createElement("nav");
-        nav.id = "kemetBottomNav";
-        nav.setAttribute("aria-label", "Navegação principal");
-        nav.innerHTML = `
-            <div class="kemet-bnav-inner">
-                <button type="button" class="kemet-bnav-btn" data-btab="inicio">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z"/></svg>
-                    <span>Início</span>
-                </button>
-                <button type="button" class="kemet-bnav-btn" data-btab="curso">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.25v13.5m0-13.5C10.5 5.1 8.3 4.5 5.5 4.5A2.5 2.5 0 003 7v11.5A2.5 2.5 0 015.5 21c2.8 0 5 .6 6.5 1.75m0-16.5C13.5 5.1 15.7 4.5 18.5 4.5A2.5 2.5 0 0121 7v11.5a2.5 2.5 0 01-2.5 2.5c-2.8 0-5 .6-6.5 1.75"/></svg>
-                    <span>Curso</span>
-                </button>
-                <button type="button" class="kemet-bnav-btn" data-btab="historias">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 4h11a2 2 0 012 2v13a1 1 0 01-1 1H6a2 2 0 01-2-2V6a2 2 0 012-2zm0 0v14m4-10h5m-5 4h5"/></svg>
-                    <span>Histórias</span>
-                </button>
-                <button type="button" class="kemet-bnav-btn" data-btab="praticar">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l2.651 2.651M7.5 19.5l-4 1 1-4L15.362 5.638a1.875 1.875 0 012.651 0l.35.35a1.875 1.875 0 010 2.651L7.5 19.5z"/></svg>
-                    <span>Praticar</span>
-                </button>
-                <button type="button" class="kemet-bnav-btn" data-btab="criar">
-                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
-                    <span>Criar</span>
-                </button>
-            </div>
-        `;
-        document.body.appendChild(nav);
-
-        nav.querySelectorAll(".kemet-bnav-btn").forEach(btn => {
-            btn.addEventListener("click", () => navigateTo(btn.dataset.btab));
-        });
-    }
-
-    function hideAllMainPanels() {
-        document.querySelectorAll("main > .tab-panel, main > .kemet-app-panel").forEach(el => {
-            el.classList.add("hidden");
-            el.classList.remove("block");
-        });
-    }
-
-    function navigateTo(tab, opts) {
-        activeBottomTab = tab;
-        hideAllMainPanels();
-
-        document.querySelectorAll(".kemet-bnav-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.btab === tab);
-        });
-
-        if (tab === "inicio") {
-            const p = document.getElementById("kemet-panel-inicio");
-            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
-            syncHomeDashboard();
-        } else if (tab === "curso") {
-            const p = document.getElementById("tab-trilha");
-            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
-            applyLevelFilter();
-        } else if (tab === "historias") {
-            const p = document.getElementById("kemet-panel-historias");
-            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
-            if (opts && opts.storyId) openStoryReader(opts.storyId);
-            else renderStoriesList();
-        } else if (tab === "praticar") {
-            const p = document.getElementById("kemet-panel-praticar");
-            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
-            setPracticeView((opts && opts.sub) || "hub", opts && opts.deck);
-        } else if (tab === "criar") {
-            const p = document.getElementById("tab-construtor");
-            if (p) { p.classList.remove("hidden"); p.classList.add("block"); }
-        }
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    // ==================== 5. ABA INÍCIO (DASHBOARD ESTILO APP) ====================
-    function setupHomePanel() {
-        const mainEl = document.querySelector("main");
-        if (!mainEl || document.getElementById("kemet-panel-inicio")) return;
-
-        const sec = document.createElement("section");
-        sec.id = "kemet-panel-inicio";
-        sec.className = "kemet-app-panel max-w-2xl mx-auto space-y-4 hidden";
-        sec.innerHTML = `
-            <!-- Hero Principal nas cores Lápis-Lazúli & Dourado -->
-            <div class="kemet-hero-banner p-6 space-y-4">
-                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
-                      style="background: rgba(255,255,255,0.16); color: #FDE68A;">
-                    SEU CURSO • CASA DA VIDA
-                </span>
-                <div>
-                    <h1 id="homeGreeting" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">Olá, Escriba!</h1>
-                    <p class="text-sm text-blue-100 mt-1.5 leading-relaxed">
-                        Sua ponte para ler hieróglifos. Curso completo de Escriba Júnior a Faraó, no seu ritmo.
-                    </p>
-                </div>
-                <div class="text-xs text-blue-100 space-y-0.5">
-                    <div class="font-bold">📅 Progresso da jornada: <span id="homeHeroLessons" class="text-amber-300">0 / 90 lições</span></div>
-                    <div class="italic opacity-90">Cada sinal decifrado mantém viva a língua de Kemet.</div>
-                </div>
-                <div class="grid grid-cols-2 gap-3 pt-1">
-                    <div class="p-3.5 rounded-2xl" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
-                        <div class="flex items-center gap-2 text-2xl font-extrabold">
-                            <span>🔥</span><span id="homeStreakVal">1</span>
-                        </div>
-                        <div class="text-xs text-blue-100 mt-0.5">dias estudados</div>
-                    </div>
-                    <div class="p-3.5 rounded-2xl" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);">
-                        <div class="flex items-center gap-2 text-2xl font-extrabold">
-                            <span>⭐</span><span id="homeXpVal">0</span>
-                        </div>
-                        <div class="text-xs text-blue-100 mt-0.5">XP total</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Card Continue Aprendendo -->
-            <div class="kemet-app-card kemet-accent-lapis p-5 space-y-4">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-14 h-14 rounded-full flex items-center justify-center shrink-0"
-                         style="background-color: var(--lapis-soft); border: 2px solid var(--lapis);">
-                        <span class="hiero text-3xl text-lapis">𓆄</span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lapis">Continue aprendendo</span>
-                            <span id="homeLevelBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
-                                  style="background-color: var(--lapis); color: #FFFFFF;">Nível 1</span>
-                        </div>
-                        <div id="homeCourseTitle" class="text-base font-extrabold mt-0.5 truncate">Trilha de Hieróglifos</div>
-                        <div class="flex items-center gap-2 mt-2">
-                            <div class="flex-1 h-2 rounded-full theme-subtle overflow-hidden">
-                                <div id="homeProgressBar" class="h-full rounded-full transition-all duration-300"
-                                     style="width: 0%; background: linear-gradient(90deg, var(--lapis), var(--gold));"></div>
-                            </div>
-                            <span id="homeProgressLabel" class="text-xs font-bold text-muted shrink-0">0/90 · 0%</span>
-                        </div>
-                    </div>
-                </div>
-                <button id="homeContinueBtn" type="button" class="w-full py-3 rounded-full btn-primary text-sm font-extrabold cursor-pointer shadow-sm">
-                    Continuar agora ›
-                </button>
-            </div>
-
-            <!-- Card Revisão Inteligente -->
-            <div class="kemet-app-card kemet-accent-gold p-5 space-y-4">
-                <div class="flex items-center gap-3.5">
-                    <div class="relative w-14 h-14 rounded-full flex items-center justify-center shrink-0"
-                         style="background-color: var(--gold-soft); border: 2px solid var(--gold);">
-                        <span class="text-2xl">✨</span>
-                        <span class="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold"
-                              style="background-color: var(--lapis); color: #FFFFFF;">20</span>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold">Revisão inteligente</div>
-                        <div class="text-base font-extrabold mt-0.5">20 verbetes para revisar hoje</div>
-                        <div class="text-xs text-muted mt-0.5">Fixe Faulkner e Papiro d'Orbiney no seu ritmo, sem perder vidas.</div>
-                    </div>
-                </div>
-                <button id="homeReviewBtn" type="button" class="w-full py-3 rounded-full text-sm font-extrabold cursor-pointer shadow-sm"
-                        style="background: linear-gradient(135deg, var(--gold), #A87F1B); color: #FFFFFF;">
-                    Revisar agora ›
-                </button>
-            </div>
-
-            <!-- Seção Explore -->
-            <div class="space-y-2.5 pt-1">
-                <h2 class="text-base font-extrabold px-1">Explore</h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <button id="homeExpStories" type="button" class="kemet-app-card p-4 text-left cursor-pointer hover:scale-[1.01]">
-                        <div class="text-xl mb-1">📜</div>
-                        <div class
