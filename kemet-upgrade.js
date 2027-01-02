@@ -1928,7 +1928,7 @@
             .toLowerCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "")
-            .replace(/[^a-z0-9\s=.\-𓀀-𓐯]/g, " ")
+           .replace(/[^a-z0-9\s=.\-\u{13000}-\u{1342F}]/gu, " ")
             .replace(/\s+/g, " ")
             .trim();
     }
@@ -2031,7 +2031,7 @@
                 const inp = document.getElementById("nemesInput");
                 const sendBtn = document.getElementById("nemesSendBtn");
                 if (inp && sendBtn) {
-                    inp.value = label.replace(/^[^\wÀ-ú𓀀-𓐯]+/, "").trim();
+                    inp.value = label.replace(/^[^a-zA-Z0-9À-ú\u{13000}-\u{1342F}]+/u, "").trim();
                     sendBtn.click();
                 }
             });
