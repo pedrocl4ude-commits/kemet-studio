@@ -2748,6 +2748,18 @@
         ];
 
         function offlineNemesReply(userText) {
+            if (window.KemetNemesBrain && typeof window.KemetNemesBrain.reply === 'function') {
+                return window.KemetNemesBrain.reply(userText, {
+                    scribeName: state.scribeName || 'escriba',
+                    activeLesson: activeLesson,
+                    completedOnce: state.completedOnce,
+                    doneCount: state.done.length,
+                    totalLessons: getTotalLessons(),
+                    glyphs: GLYPHS,
+                    compounds: COMPOUNDS,
+                    curiosities: LECTURE_CURIOSITIES
+                });
+            }
             const q = userText.toLowerCase();
             const nome = state.scribeName || 'escriba';
 
@@ -2826,7 +2838,8 @@
                             ref: activeLesson.src,
                             description: activeLesson.brief
                         } : null,
-                        history: nemesHistory.slice(-8)
+                        history: nemesHistory.slice(-8),
+                        ragContext: (window.KemetNemesBrain && window.KemetNemesBrain.getRagContext) ? window.KemetNemesBrain.getRagContext(userText) : ''
                     })
                 });
                 const data = await res.json().catch(() => ({}));
@@ -2845,7 +2858,11 @@
             const lessonCtx = activeLesson
                 ? ` O aluno está na lição "${activeLesson.title}" (${activeLesson.src}).`
                 : '';
-            const sys = `Você é o Nemes, um toucado faraônico animado, didático e bem-humorado que ensina hieróglifos egípcios no Kemet Studio para ${nome}. Responda em português do Brasil, de forma clara, divertida e educativa.${lessonCtx}`;
+            const ragCtx = (window.KemetNemesBrain && typeof window.KemetNemesBrain.getRagContext === 'function')
+                ? window.KemetNemesBrain.getRagContext(userText)
+                : '';
+            const ragBlock = ragCtx ? `\n\nUse como referência prioritária estes trechos das bibliografias do Kemet Studio (cite a fonte naturalmente quando útil e evite repetir frases das mensagens anteriores):\n${ragCtx}` : '';
+            const sys = `Você é o Nemes, um toucado faraônico animado, didático e bem-humorado que ensina hieróglifos egípcios no Kemet Studio para ${nome}. Responda em português do Brasil, de forma clara, divertida, variada e educativa.${lessonCtx}${ragBlock}`;
             const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
             const contents = nemesHistory.slice(-8).map(item => ({
                 role: item.role === 'nemes' ? 'model' : 'user',
@@ -2896,7 +2913,7 @@
             if (!reply) {
                 await new Promise(r => setTimeout(r, 380));
                 reply = offlineNemesReply(text);
-                updateNemesStatus('Modo Offline');
+                updateNemesStatus(window.KemetNemesBrain ? 'Cérebro Bibliográfico' : 'Modo Offline');
             }
 
             nemesHistory.push({ role: 'user', text });
@@ -3126,6 +3143,6 @@
         });
     })();
     </script>
-    <script src="kemet-upgrade.js?v=7"></script>
+    <script src="kemet-upgrade.js?v=8"></script>
 </body>
 </html>

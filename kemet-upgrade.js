@@ -1,5 +1,5 @@
 /* ============================================================================
-   KEMET STUDIO — LAYOUT APP NATIVO + 6 CAPAS REAIS + 12 BARALHOS DE FLASHCARDS (v6)
+   KEMET STUDIO — APP NATIVO + 12 BARALHOS + CÉREBRO NEMES BIBLIOGRÁFICO & MINI-RAG (v7)
    Preserva intactos: 820 questões, 1.072 símbolos de Gardiner, Nemes e Supabase.
    ============================================================================ */
 (function () {
@@ -1619,7 +1619,683 @@
         if (copyBtn) copyBtn.addEventListener("click", () => copyText(c.glyphs, "Cartucho copiado: "));
     }
 
-    // ==================== 11. BOOT BLINDADO ====================
+
+    // ==================== 11. CÉREBRO OFFLINE TURBINADO + MINI-RAG DO NEMES (v7) ====================
+    const NEMES_KB = [
+        // --- GURGEL PEREIRA (2016) ---
+        {
+            id: "afro-asiatica",
+            title: "Família Afro-Asiática e os 5 Estágios do Egípcio",
+            source: "Gurgel Pereira (2016), Lição A",
+            keywords: ["familia", "origem", "afro-asiatica", "camito-semitica", "estagios", "evolucao", "copta", "demotico", "hieratico", "neo-egipcio", "egipcio medio", "egipcio arcaico", "lingua egipcia"],
+            answer: "A língua egípcia antiga pertence à família afro-asiática (junto com semítico, berbere, chádico, cuchítico e omótico) e teve mais de 4.000 anos de uso contínuo em 5 estágios: Egípcio Arcaico (3000–2000 a.C.), Egípcio Médio/Clássico (2000–1300 a.C.), Neo-Egípcio (1300–700 a.C.), Demótico (séc. VII a.C.–V d.C.) e Copta (séc. IV–XII d.C.).",
+            example: "𓆎𓅓𓏏𓊖 (Kmt) no Egípcio Médio sobreviveu quase idêntica no Copta como Kême (ⲕⲏⲙⲉ)!",
+            curiosity: "O termo antigo 'camito-semítico' foi abandonado após Joseph Greenberg (1949) provar que os ramos africanos tinham características próprias e independentes.",
+            followups: ["Como o Copta ajudou na decifração?", "Diferença entre hieróglifo e hierático", "O que é o Manuel de Codage?"]
+        },
+        {
+            id: "decifracao",
+            title: "Pedra de Roseta e a Decifração dos Hieróglifos",
+            source: "Gurgel Pereira (Lição B) & Henry Salt (1825)",
+            keywords: ["roseta", "rosetta", "champollion", "young", "kircher", "lepsius", "decifracao", "decifrar", "horapolo", "akerblad", "salt", "ptolomeu", "cleopatra"],
+            answer: "Encontrada em 1799, a Pedra de Roseta traz um decreto de Ptolomeu V (196 a.C.) em três escritas: hieroglífica, demótica e grega. Thomas Young provou que cartuchos guardam nomes reais e descobriu a direção de leitura; Champollion (1822) decifrou o sistema provando que ele mistura fonogramas e determinativos; e Karl Lepsius confirmou que vogais eram omitidas.",
+            example: "𓊪𓏏𓍯𓃭𓅓𓇌𓋴 (P-t-o-l-m-y-s) foi o cartucho-chave comparado com Cleópatra para mapear as primeiras consoantes!",
+            curiosity: "Em 1825, Henry Salt provou lendo os cartuchos de Taharqa e Psamético que a escrita fonética já era usada séculos antes dos gregos — não apenas para nomes estrangeiros!",
+            followups: ["Como ler a direção dos hieróglifos?", "O que são determinativos?", "Me fala sobre o faraó Taharqa"]
+        },
+        {
+            id: "funcoes-sinais",
+            title: "As 3 Funções dos Hieróglifos (Fonograma, Logograma e Determinativo)",
+            source: "Gurgel Pereira (Lição C1) & Fontoura (Cap. 2)",
+            keywords: ["fonograma", "logograma", "ideograma", "determinativo", "semagrama", "uniliteral", "biliteral", "triliteral", "rebus", "traco vertical", "como funciona"],
+            answer: "Os hieróglifos não são simples desenhinhos: são um sistema logo-fonográfico com 3 funções. Fonogramas representam 1, 2 ou 3 consoantes (uniliterais, biliterais, triliterais); Logogramas representam a própria palavra (geralmente marcados pelo traço vertical 𓏤); e Determinativos (semagramas) vêm no final, são mudos e revelam a categoria semântica da palavra.",
+            example: "O marreco G39 (𓅭) pode ser logograma de 'pato', determinativo de aves (smn = ganso) ou fonograma sꜣ em 'filho' (𓅭𓀀) pelo princípio rébus!",
+            curiosity: "Os egípcios não escreviam vogais! Por convenção moderna, egiptólogos colocam um 'e' entre consoantes (pronúncia egiptológica) só para conseguir falar as palavras em voz alta.",
+            followups: ["O que são complementos fonéticos?", "Como funciona o Falso Plural?", "Me explica o Manuel de Codage"]
+        },
+        {
+            id: "complementos-foneticos",
+            title: "Complementos Fonéticos e Cadrats (Quadrados Visuais)",
+            source: "Gurgel Pereira (Lição C2–C3) & Fontoura (Cap. 4)",
+            keywords: ["complemento", "fonetico", "redundante", "cadrat", "quadrado", "estetica", "organizacao", "espaco", "soletrar"],
+            answer: "Complementos fonéticos são sinais uniliterais redundantes colocados ao lado de biliterais e triliterais para ajudar o leitor a confirmar o som — e NÃO são repetidos na transliteração! Além disso, os escribas agrupavam os sinais em quadrados imaginários (cadrats) por pura harmonia estética.",
+            example: "𓋹𓈖𓐍 escreve ꜥnḫ + n + ḫ, mas lemos simplesmente ꜥnḫ ('vida'), nunca 'ankhnkh'! O mesmo vale para 𓊵𓏏𓊪 (ḥtp) e 𓆣𓂋 (ḫpr).",
+            curiosity: "Na estela inacabada de User-Ur (British Museum), ainda dá para ver a grade vermelha original que os escribas desenhavam antes de esculpir os hieróglifos!",
+            followups: ["Qual a direção de leitura?", "O que é antecipação honorífica?", "Como funciona a transliteração?"]
+        },
+        {
+            id: "mdc-transliteracao",
+            title: "Transliteração e Manuel de Codage (MdC)",
+            source: "Gurgel Pereira (Lição D1 §2–§4)",
+            keywords: ["transliteracao", "transcricao", "manuel de codage", "mdc", "ponto", "igual", "hifen", "colchete", "lacuna", "consoantes fracas"],
+            answer: "Na convenção da Gramática Fundamental: o ponto (.) separa afixos de gênero/número ou verbais (sn.t, sḏm.n); o sinal de igual (=) separa pronomes sufixos (pr=f, sḏm=k); e o hífen (-) liga palavras compostas (ḥw.t-nṯr). Já o Manuel de Codage (MdC, 1984) converte símbolos especiais em letras comuns de teclado: ꜣ→A, ꜥ→a, ḥ→H, ḫ→x, ẖ→X, š→S, ṯ→T, ḏ→D.",
+            example: "Na transcrição de papiros danificados: [...] restaura texto destruído, (...) repõe letras omitidas pelo escriba e <...> corrige um erro do próprio escriba antigo!",
+            curiosity: "Sem a transliteração você não consegue pesquisar em nenhum dicionário de hieróglifos (como o de Faulkner ou o Wörterbuch), pois todos seguem a ordem das consoantes transliteradas!",
+            followups: ["Como funcionam os pronomes sufixos?", "O que são consoantes fracas?", "Me explica o Falso Plural"]
+        },
+        {
+            id: "falso-plural-dual",
+            title: "Falso Plural e Falso Dual",
+            source: "Gurgel Pereira (Lição E2 §1–§2) & Cardoso (p. 7)",
+            keywords: ["falso plural", "falso dual", "plural", "dual", "tres tracos", "z2", "agua", "ouro", "vinho", "coletivo", "abstrato", "liquidos"],
+            answer: "Em egípcio, o plural usa -.w / -.wt e os três traços Z2 (𓏥). Porém, existe o Falso Plural: líquidos (mw água, jrp vinho), matérias-primas (nbw ouro, snṯr incenso), coletivos (mšꜥ exército) e abstratos (nfrw perfeição) carregam os 3 traços Z2, mas são gramaticalmente SINGULARES! Já o Falso Dual acontece quando o dual feminino -.tj coincide com um adjetivo nisba.",
+            example: "𓊖𓏤𓏤 (njw.tj) pode significar 'duas cidades' (dual) OU 'citadino / habitante da cidade' (nisba) — só o contexto resolve!",
+            curiosity: "Os 3 traços do plural são uma abreviação prática do Reino Antigo, quando os escribas literalmente desenhavam o hieróglifo três vezes seguidas (ex.: 𓊹𓊹𓊹 = deuses)!",
+            followups: ["O que é um adjetivo nisba?", "Como funciona o gênero feminino?", "Me dá um exemplo de genitivo"]
+        },
+        {
+            id: "genitivo-posse",
+            title: "Genitivo Direto, Genitivo Indireto e Antecipação Honorífica",
+            source: "Gurgel Pereira (Lição E4.4–E5) & Cardoso (p. 43–44)",
+            keywords: ["genitivo", "posse", "direto", "indireto", "status constructus", "antecipacao", "inversao", "honorifica", "respeitosa", "de", "concordancia"],
+            answer: "Para dizer 'A de B', o egípcio usa o Genitivo Direto (justaposição direta: nb tꜣ.wj = 'Senhor das Duas Terras') ou o Genitivo Indireto com o adjetivo n(j) / n.t / n.w. Pegadinha clássica: diferente do português, o adjetivo genitivo concorda com o PRIMEIRO substantivo (A), e não com o segundo! Quando B é um deus ou rei no genitivo direto, ele é escrito na frente por respeito (Antecipação Honorífica).",
+            example: "𓈞𓏏𓈖𓏏𓃀 (ḥm.t n.t wꜥb = 'a esposa do sacerdote'): usa n.t (feminino) concordando com ḥm.t! E em 𓊹𓉗 (ḥw.t-nṯr = templo), nṯr vem escrito antes mas lido depois.",
+            curiosity: "Na antecipação honorífica, a inversão é só gráfica (na pedra ou papiro). Na hora de falar ou transliterar, sempre devolvemos a ordem natural: ḥm-nṯr ('servo do deus'), nunca 'nṯr-ḥm'!",
+            followups: ["O que significa jmj-rꜣ?", "Como funcionam os adjetivos em egípcio?", "Me explica a fórmula htp-di-nsw"]
+        },
+        {
+            id: "adjetivos-nisba",
+            title: "Adjetivos, Nisbas, Posse (nfr ḥr) e Superlativos",
+            source: "Gurgel Pereira (Lição F) & Cardoso (p. 40–42, 57)",
+            keywords: ["adjetivo", "nisba", "jmj-ra", "superintendente", "ministro", "ky", "nb", "nfr hr", "comparativo", "superlativo", "wr", "epitetos"],
+            answer: "Adjetivos atributivos vêm DEPOIS do substantivo e concordam em gênero e número (ex.: s.t nfr.t = mulher bela) — exceto ky ('outro'), que vem antes! Os adjetivos 'nisba' (termo vindo do árabe) derivam de substantivos ou preposições com final -j/-y: de m ('em') nasce jmj ('o que está em'); de sḫt ('campo') nasce sḫty ('camponês').",
+            example: "Compare: ḥr nfr = 'rosto belo' (adjetivo depois), mas 𓄤𓁷𓏤 (nfr ḥr) = 'aquele que tem rosto belo / gentil' (construção de posse)! E 𓅓𓂋 (jmj-rꜣ) = 'superintendente' (lit. 'a fala está nele').",
+            curiosity: "Para fazer o superlativo ('o maior de todos'), o egípcio repete a palavra no singular + plural: wr wr.w ('o grande dos grandes') ou nṯr nṯr.w ('Deus dos deuses')!",
+            followups: ["Qual a diferença de nb antes e depois?", "Como funciona o comparativo com r?", "Quais são as preposições principais?"]
+        },
+        {
+            id: "nb-senhor-todo",
+            title: "A Palavra nb: 'Senhor' vs. 'Todo/Cada'",
+            source: "Gurgel Pereira (Lição F1.1) & Fontoura (Cap. 5)",
+            keywords: ["nb", "neb", "senhor", "todo", "toda", "cada", "dono", "cesto", "v30"],
+            answer: "O cesto 𓎟 (nb) é um dos sinais mais frequentes dos textos egípcios e muda totalmente de sentido conforme a posição: ANTES do substantivo significa 'Senhor / Dono' (substantivo em genitivo direto); DEPOIS do substantivo significa 'todo / cada / qualquer' (adjetivo primário).",
+            example: "𓎟𓊹𓏥 (nb nṯr.w) = 'Senhor dos Deuses', enquanto 𓊹𓏥𓎟 (nṯr.w nb.w) = 'Todos os deuses'! E 𓎟𓏏𓉐 (nb.t pr) = 'Senhora da Casa'.",
+            curiosity: "Cuidado para não confundir o cesto sem alça 𓎟 (nb) com o cesto COM alça 𓎡 (k = você/teu)! Na pedra desgastada, essa alcinha faz toda a diferença.",
+            followups: ["Me mostra os 5 grandes nomes do Faraó", "Como funcionam os pronomes sufixos?", "O que é o Falso Plural?"]
+        },
+        {
+            id: "preposicoes",
+            title: "Preposições Simples, Compostas e Sentidos Especializados",
+            source: "Gurgel Pereira (Lição G) & Fontoura (Cap. 4)",
+            keywords: ["preposicao", "preposicoes", "m", "n", "r", "hr", "hnc", "mj", "xr", "xft", "locucao", "comparacao"],
+            answer: "As três preposições monoconsonantais campeãs são: 𓅓 m ('em, como, com, de' — vira jm antes de sufixo), 𓈖 n ('para, a, por causa de') e 𓂋 r ('para, em direção a, mais do que' em comparações). Há ainda multiconsonantais como ḥr ('sobre'), ḥnꜥ ('com/e'), mj ('como') e ẖr ('sob'), além de dezenas de locuções como m-ḥꜣt ('diante de') e r-gs ('ao lado de').",
+            example: "Em comparações, r significa 'mais do que': ꜥꜣ sw r Rꜥ = 'Ele é maior do que Rá'! E mḥ ẖr ḥnqt significa 'encher DE cerveja' (sentido especializado de ẖr).",
+            curiosity: "A preposição 𓅓 (m) com sentido de equivalência ('na qualidade de') supre o verbo 'ser' em frases como Rꜥ m jt=k ('Rá é teu pai').",
+            followups: ["Como funcionam os verbos com hr + infinitivo?", "O que são pronomes sufixos?", "Como funciona o advérbio sp 2?"]
+        },
+        {
+            id: "pronomes",
+            title: "Os 3 Tipos de Pronomes Pessoais + Artigos Possessivos",
+            source: "Gurgel Pereira (Lição H) & Cardoso (p. 12–15)",
+            keywords: ["pronome", "pronomes", "sufixo", "sufixal", "dependente", "independente", "possessivo", "demonstrativo", "pn", "tn", "pf", "pay", "ink", "ntk", "sw"],
+            answer: "O Egípcio Médio tem três famílias de pronomes pessoais: 1) Sufixais (=j, =k, =ṯ, =f, =s, =n, =ṯn, =sn), colados no fim de substantivos (posse: pr=f = 'casa dele'), verbos (sujeito: sḏm=f) e preposições; 2) Dependentes (wj, ṯw, sw, sj, st), usados como objeto direto de verbos ou sujeito de adjetivos; 3) Independentes (jnk, ntk, ntf...), usados em frases nominais ('Eu sou o escriba' = jnk sš).",
+            example: "No Egípcio Médio tardio surgiram os artigos possessivos 𓊪𓄿𓇋𓆑 (pꜣy=f pr = 'a casa dele'), onde pꜣy concorda com a coisa possuída e =f com o dono!",
+            curiosity: "A série demonstrativa pfj / tfj podia ganhar tom pejorativo quando aplicada a inimigos: ḫftj pfj = 'esse vil inimigo'!",
+            followups: ["Como funciona o reflexivo ds=f?", "Como se fazem perguntas em egípcio?", "Me explica o verbo sdm=f"]
+        },
+        {
+            id: "interrogacao-negacao",
+            title: "Interrogação, Negação (nj / nn / tm) e Regra de Gunn",
+            source: "Gurgel Pereira (Lição H3, K1 §9) & Cardoso (p. 83–88)",
+            keywords: ["pergunta", "interrogacao", "interrogativo", "negacao", "negar", "nao", "nj", "nn", "tm", "gunn", "ptr", "isst", "jn-jw", "n sp"],
+            answer: "Perguntas de 'sim/não' começam com 𓇋𓈖 jn ou jn-jw; perguntas abertas usam ptr ('quem/o quê?'), jšst ('o quê?'), sy ('qual?') e tnj ('onde?'). Já na negação, vale a famosa Regra de Gunn: 𓂜 n + sḏm=f nega o PASSADO ('ele não ouviu'), enquanto 𓂜 n + sḏm.n=f nega o PRESENTE/hábito ('ele não ouve'), e nn + sḏm=f nega o FUTURO!",
+            example: "Para negar infinitivos, imperativos e formas relativas, os egípcios usavam verbos negativos especiais: 𓏏𓅓 tm ('não fazer') e o imperativo m ('não faças!', ex.: m snḏ = 'Não tenha medo!').",
+            curiosity: "A expressão n sp ('nunca/jamais') significa literalmente 'não [uma] vez', e nfr pw significa 'inexiste' (vindo de nfrw = esgotamento/zero)!",
+            followups: ["Como funciona o Estativo?", "Quais são os 6 tipos de sdm=f?", "O que significa sp 2?"]
+        },
+        {
+            id: "verbos-sdmf",
+            title: "Sistema Verbal: Verbos Fortes, Fracos, Geminados e Formas sḏm=f",
+            source: "Cardoso (p. 16–30) & Gurgel Pereira (Lição B2)",
+            keywords: ["verbo", "verbos", "sdm", "sedjem", "perfectivo", "imperfectivo", "prospectivo", "passivo", "geminado", "fraco", "forte", "sequencial", "dd.jn", "passado", "futuro", "presente"],
+            answer: "Os verbos egípcios se dividem em fortes (só consoantes, como sḏm 'ouvir'), fracos (terminam em ỉ/w que cai, como mrỉ 'amar') e geminados (duas últimas letras iguais, como mꜣꜣ 'ver', wnn 'existir'). A base de conjugação é o paradigma sḏm=f ('ele ouve'), com aspectos perfectivo (ação pontual), imperfectivo (ação contínua/habitual — verbos fracos duplicam a penúltima letra: mrr!) e prospectivo (futuro/desejo).",
+            example: "Formas complexas essenciais: sḏm.n=f (passado ativo: 'ele ouviu'), sḏm.tw=f (passivo: 'ele é ouvido'), sḏm.jn=f (passado narrativo: 'então ele ouviu'), sḏm.ḫr=f e sḏm.kꜣ=f (futuro resultante).",
+            curiosity: "O verbo 'ser/estar' não existe no presente para identidade ou lugar! Em vez disso, usa-se a partícula proclítica jw ('acontece que') ou o verbo wnn ('existir').",
+            followups: ["O que é o Estativo?", "O que é a forma sdm.ty.fy?", "Como funciona o Infinitivo?"]
+        },
+        {
+            id: "estativo",
+            title: "O Estativo Verbal (Pseudo-particípio)",
+            source: "Cardoso (p. 31–36) & Gurgel Pereira (Lição T)",
+            keywords: ["estativo", "pseudoparticipio", "kwj", "kwi", "ti", "estado", "resultado", "snb", "ankh", "wda"],
+            answer: "Peculiar às línguas afro-asiáticas, o Estativo indica um ESTADO resultante de uma ação passada (como 'estar sentado', 'estar alegre', 'estar puro'), e não a ação em movimento. Recebe desinências próprias: 1ª sing. .kwj, 2ª sing. e 3ª fem. .tỉ, 3ª masc. .w, 1ª pl. .wyn, 2ª pl. .tỉwny.",
+            example: "𓇋𓅱𓀀𓃀𓎡𓅱𓇋 (jw=j wꜥb.kwj = 'Eu estou puro!') e a célebre bênção real 𓋹𓍑𓋴 (ꜥnḫ(.w) wḏꜣ(.w) snb(.w) = 'que ele viva, seja próspero e saudável!').",
+            curiosity: "Na 1ª pessoa do singular (.kwj), o estativo pode ser usado de forma independente em narrativas de verbos de movimento, como no Conto do Náufrago: ꜥḥꜥ.n=j šm.kwj ('Então eu fui').",
+            followups: ["Me explica o Pequeno Hino a Aton", "Como funciona o Infinitivo?", "O que é a fórmula htp-di-nsw?"]
+        },
+        {
+            id: "participios-relativas",
+            title: "Infinitivo, Particípios, sḏm.ty.fy e Forma Verbal Relativa",
+            source: "Cardoso (p. 45–73)",
+            keywords: ["infinitivo", "participio", "relativa", "sdm.ty.fy", "nty", "iwty", "gerundio", "hr", "causativo"],
+            answer: "O Infinitivo funciona como substantivo (masculino em verbos fortes como sḏm; feminino em -t nos fracos como mrt 'amar'). Combinado com ḥr + infinitivo equivale ao nosso gerúndio ('está correndo'), e r + infinitivo indica futuro ou finalidade ('para ver'). Já os Particípios ('aquele que ouve'), a forma futura sḏm.ty.fy ('aquele que vier a ouvir') e a Forma Verbal Relativa ('o homem que eu ouço') constroem orações relativas determinativas.",
+            example: "Na Invocação aos Vivos: ỉ ꜥnḫw tpyw tꜣ swꜣ.t(y).sn ḥr ỉs pn = 'Ó vivos sobre a terra que vierem a passar por esta tumba!' (swꜣ.t(y).sn usa sḏm.ty.fy!).",
+            curiosity: "Colocando o prefixo s- antes de uma raiz verbal você cria um verbo causativo ('fazer acontecer'): de nfr ('ser belo') nasce snfr ('embelezar'); de ꜥnḫ ('viver') nasce sꜥnḫ ('fazer viver')!",
+            followups: ["Como funcionava a Invocação aos Vivos?", "O que significa ntt iwtt?", "Me explica o Estativo"]
+        },
+        {
+            id: "adverbios-sp2",
+            title: "Advérbios, Reflexivo ḏs=f e o Multiplicador sp 2",
+            source: "Gurgel Pereira (Lição I) & Cardoso (p. 34–35, 41)",
+            keywords: ["adverbio", "sp 2", "duas vezes", "repeticao", "reflexivo", "ds", "mesmo", "proprio", "hoje", "ontem", "amanha", "eternamente", "nhh", "dt"],
+            answer: "Os advérbios ficam no fim da frase (mjn 'hoje', sf 'ontem', dwꜣw 'amanhã', ḏ.t e nḥḥ 'eternamente'). Para o reflexivo ('eu mesmo', 'ele próprio'), usa-se 𓆓𓋴 ḏs + pronome sufixo (jnk ḏs=j, jb=j ḏs=j). E para não escrever duas vezes a mesma palavra, os escribas usavam 𓊗𓏤𓏤 sp 2 ('duas vezes')!",
+            example: "No Conto do Náufrago: m snḏ sp 2 nḏs=j = 'Não tema! Não tema, pequenino!'. E junto a um adjetivo, sp 2 vira superlativo: wr sp 2 = 'muito grande / grandiosíssimo'!",
+            curiosity: "No Livro dos Mortos (cap. 125), o falecido declara jw(=j) wꜥb.kwj sp 4 — ou seja, 'Eu estou puro!' repetido quatro vezes!",
+            followups: ["Como eram os números e frações?", "Como funciona o calendário egípcio?", "Me conta uma curiosidade do Náufrago"]
+        },
+        {
+            id: "numeros-matematica",
+            title: "Números, Frações Unitárias, Olho de Hórus e Medidas",
+            source: "Gurgel Pereira (Lição J) & Fontoura (Cap. 6)",
+            keywords: ["numero", "numeros", "matematica", "fracao", "fracoes", "olho de horus", "udjat", "heqat", "cubito", "deben", "zero", "soma", "multiplicacao", "divisao", "rhind"],
+            answer: "O sistema numérico egípcio era decimal (1 𓏤, 10 𓎆, 100 𓍢, 1.000 𓆼, 10.000 𓂭, 100.000 𓆐, 1.000.000 𓁨), sem símbolo fixo para o zero (usavam espaço em branco ou nfr 'esgotamento'). Nas frações, trabalhavam quase só com frações unitárias (1/n, com a boca 𓂋 'parte' sobre o número), exceto 2/3 e 3/4!",
+            example: "No volume de grãos (heqat ≈ 4,8 L), cada parte do Olho de Hórus (wḏꜣ.t 𓂀) valia uma fração binária: 1/2, 1/4, 1/8, 1/16, 1/32 e 1/64! E o cúbito real (mḥ) media ~52,5 cm (7 palmos = 28 dedos).",
+            curiosity: "A multiplicação egípcia (como no Papiro Rhind) era feita por duplicações sucessivas — uma lógica binária que lembra como computadores modernos multiplicam!",
+            followups: ["Como funcionava o calendário egípcio?", "O que era a matemática na África Antiga?", "Como se datavam as estelas?"]
+        },
+        {
+            id: "calendario-datas",
+            title: "Calendário Civil (365 dias), Estações do Nilo e Datas Reais",
+            source: "Gurgel Pereira (Lição J6) & Fontoura (Cap. 6)",
+            keywords: ["calendario", "data", "datas", "estacao", "estacoes", "akhet", "peret", "shemu", "inundacao", "cultivo", "colheita", "epagomenos", "sirius", "sothis", "ano", "mes", "hora"],
+            answer: "O calendário civil egípcio tinha 365 dias: 3 estações ligadas ao Nilo — ꜣḫ.t (Inundação), pr(j).t (Cultivo/Emergência) e šmw (Colheita) — cada uma com 4 meses de 30 dias (3 semanas de 10 dias), mais 5 dias intercalados (ḥrw rnp.t, epagômenos) celebrando os nascimentos de Osíris, Hórus, Seth, Ísis e Néftis!",
+            example: "Fórmula oficial de datação: 𓆳𓊗 rnp.t-ḥsb.t (ou ḥꜣt-sp) + ano de reinado + mês + estação + dia + ḫr ḥm n ('sob a majestade de [Faraó]').",
+            curiosity: "Os nomes dos meses do Reino Novo (como Thoth, Hathor, Mesorê) sobreviveram por mais de 3.000 anos no calendário copta usado até hoje na Igreja Copta!",
+            followups: ["Qual a data da Estela de Seti I em Kurkur?", "Qual a data da Estela de Semna II?", "Me fala dos 5 nomes do Faraó"]
+        },
+        {
+            id: "cinco-nomes-farao",
+            title: "Os 5 Grandes Nomes do Faraó e Títulos Reais",
+            source: "Fontoura (Cap. 5) & Nei Lopes (Faraó)",
+            keywords: ["farao", "cinco nomes", "5 nomes", "titulatura", "serekh", "nebty", "horus de ouro", "nsw-bity", "sa ra", "cartucho", "pr-aa", "titulo real"],
+            answer: "A partir do Reino Médio, todo faraó recebia 5 grandes nomes: 1) Nome de Hórus (no serekh 𓊁); 2) Nome Nebty ('As Duas Damas' 𓅒: Nekhbet e Wadjet); 3) Hórus de Ouro (𓅉); 4) Nome de Trono/Prenome, precedido por nsw-bỉty ('Rei do Alto e Baixo Egito' 𓇓𓆤); e 5) Nome de Nascimento, precedido por zꜣ Rꜥ ('Filho de Rá' 𓅭𓇳) — os dois últimos dentro de cartuchos!",
+            example: "A palavra 'Faraó' vem de 𓉐𓉻 (pr-ꜥꜣ = 'Casa Grande'), que originalmente designava o palácio real e só na 18ª Dinastia passou a nomear o próprio soberano!",
+            curiosity: "Mesmo sendo mulher, Hatshepsut manteve o título tradicional nsw-bỉty ('Rei') em sua titulatura, combinando-o com epítetos femininos como 'Hórus feminino' e 'Filha de Rá'!",
+            followups: ["Como funciona a Fórmula de Proteção nos templos?", "Me explica o Painel de Nefertari", "Como se escreve nome estrangeiro em hieróglifo?"]
+        },
+        {
+            id: "formula-oferenda",
+            title: "A Fórmula de Oferenda (ḥtp-dỉ-nsw) em 6 Partes",
+            source: "Fontoura (Cap. 7) & Cardoso (p. 74–78)",
+            keywords: ["formula de oferenda", "htp-di-nsw", "oferenda", "estela", "funeraria", "prt-xrw", "oferenda de voz", "ka", "venerado", "imahu", "maa-xrw", "justo de voz"],
+            answer: "Quase toda estela funerária egípcia segue 6 blocos: 1) 𓇓𓏏𓈖𓊵𓏙 ḥtp-dỉ-nsw ('Uma oferenda que o rei dá'); 2) Nome e epítetos do deus (Osíris Khentimentu, Anúbis ou, em Amarna, o Aton vivo); 3) dỉ=f ('que ele conceda'); 4) 𓉐𓂋𓏏𓊤 prt-ḫrw (oferendas invocadas: pão, cerveja, bois, aves, alabastro, linho e tudo de bom e puro de que um deus vive); 5) n kꜣ n ('para o Ka de...'); 6) Títulos, filiação (ms n / ỉr n), nome do falecido e mꜣꜥ-ḫrw ('justo de voz').",
+            example: "Na Estela de Pepi (12ª Dinastia), Pepi se identifica como 'chefe dos oleiros, nascido da senhora da casa Itit', garantindo oferendas eternas para ele e toda a família!",
+            curiosity: "Os egípcios acreditavam que só de um visitante ler a fórmula em voz alta ('saída à voz' = prt-ḫrw), a comida e a bebida se materializavam magicamente para o Ka do falecido!",
+            followups: ["O que era a Invocação aos Vivos?", "O que significam Ka, Ba e Akh?", "Me explica os textos dos templos"]
+        },
+        {
+            id: "templos-protecao",
+            title: "Textos nos Templos: Palavras da Divindade e Fórmula de Proteção",
+            source: "Fontoura (Cap. 8)",
+            keywords: ["templo", "templos", "dd mdw", "palavras ditas", "protecao", "formula de protecao", "sa ankh", "oferenda no templo", "divindade", "karnak", "deir el-bahari"],
+            answer: "Nas paredes dos templos, as cenas entre o faraó e os deuses são emolduradas pela terra (tꜣ), pelo céu (pt) e por pilares em forma de cetro was (wꜣs). A legenda da ação do rei vem no infinitivo ('oferecer vinho', 'oferecer incenso'), o deus responde sempre com 𓆓𓂧𓌃 ḏd mdw ('Palavras ditas [por...]': 'Eu dei para ti toda vida, estabilidade e poder'), e atrás do rei aparece a Fórmula de Proteção!",
+            example: "𓎂𓋹𓇉𓄿𓆑𓎟 (sꜣ ꜥnḫ ḥꜣ=f nb) = 'Toda proteção e toda vida que o cercam!' — gravada nas costas do faraó em centenas de templos, inclusive na Estela de Seti I em Kurkur!",
+            curiosity: "Quando um deus fala 'Eu dei para ti...' (dỉ.n(=ỉ) n=k), o escriba quase nunca desenha o pronome 'eu' — a própria imagem esculpida do deus faz o papel do pronome!",
+            followups: ["Me fala da Estela de Seti I em Kurkur", "Quais são os 5 nomes do Faraó?", "O que é o Painel de Nefertari?"]
+        },
+        {
+            id: "hino-aton-amarna",
+            title: "O Pequeno Hino a Aton e o Período de Amarna",
+            source: "Cardoso (p. 75–76, 105–107) & Nei Lopes (Aquenaton)",
+            keywords: ["aton", "akhenaton", "aquenaton", "amarna", "hino", "akhetaton", "disco solar", "monoteismo", "nefertiti", "tutancamon"],
+            answer: "Durante o reinado de Amenhotep IV / Akhenaton (XVIIIª Dinastia, 1353–1335 a.C.), o disco solar Aton foi alçado a divindade suprema e a capital mudou para Akhetaton (Amarna). O Pequeno Hino a Aton (atribuído ao próprio faraó, preservado na tumba de Apy) celebra a luz do sol que desperta flores, animais e pássaros que abrem as asas em adoração.",
+            example: "No hino: ỉw=k tḥn.t(ỉ) ꜥn.tỉ wsr.t(ỉ) ('És resplandecente, formoso e forte') e ṯꜣw n ꜥnḫ r fnḏw ('o sopro de vida dirige-se às narinas').",
+            curiosity: "Em Amarna até a fórmula funerária mudou: em vez de Osíris, as estelas passaram a pedir oferendas diretamente ao 'Aton vivo' (ḥtp-dỉ-nsw pꜣ Ỉtn ꜥnḫ)!",
+            followups: ["Me fala sobre As Obrigações do Vizir", "Me fala da Estela de Semna II", "Quem era Neferhotep de Deir el-Medina?"]
+        },
+        {
+            id: "textos-cardoso",
+            title: "Textos Históricos: Vizir Rekhmira, Semna II e Carro de Tutmés IV",
+            source: "Ciro Flamarion Cardoso (2000), Segunda Parte",
+            keywords: ["vizir", "rekhmira", "semna", "senusret", "sesostris", "tutmes", "carro de guerra", "neferhotep", "obrigacoes", "estela", "fronteira", "nubia"],
+            answer: "O curso de Ciro F. Cardoso traz joias traduzidas direto dos hieróglifos: 1) O Carro de Guerra de Tutmés IV (achado por Carter em 1903), com louvores a Montu e Astarté; 2) 'As Obrigações do Vizir' (tumba de Rekhmira), detalhando o protocolo dos 40 bastões de couro, canais de irrigação, minas e terras; 3) A Estela de Neferhotep, capataz de Deir el-Medina; e 4) A Segunda Estela de Semna (1862 a.C.), onde Senusret III marca a fronteira sul na Núbia.",
+            example: "Na Estela de Semna II, Senusret III declara: 𓇋𓈖𓎡𓇓𓆓𓂧𓁹 (ỉnk nsw ḏdw ỉrw = 'Eu sou um rei cuja fala é a ação')!",
+            curiosity: "A Estela de Semna II mistura proclamação real com literatura sapiencial (ensinamento de pai para filho), antecipando o estilo da Königsnovelle!",
+            followups: ["O que era Deir el-Medina?", "Me fala da Estela de Seti I em Kurkur", "Me conta sobre o Reino de Cuxe"]
+        },
+        {
+            id: "seti-kurkur",
+            title: "A Estela de Seti I no Oásis de Kurkur (Deserto Núbio)",
+            source: "John Coleman Darnell — A Stela of Seti I from the Region of Kurkur Oasis",
+            keywords: ["seti", "kurkur", "oasis", "darnell", "khnum", "irem", "sinn el-kaddab", "menmaatre", "escudo", "muralha", "medjay", "wawat"],
+            answer: "Descoberta em 1992 perto do Oásis de Kurkur (escarpa de Sinn el-Kaddab, rota de caravanas a sudoeste de Assuã), esta estela de arenito de Seti I (Ano 4, 3º mês de Peret, dia 20) mostra o faraó inclinado piedosamente oferecendo dois potes nw ao deus Khnum (Senhor do Oeste e das Cataratas) e celebrando a refundação das fronteiras de Ta-Seti (Núbia).",
+            example: "Nos epítetos militares, Seti I é chamado de 𓌲𓈖𓁨𓏥 ỉkm n ḥḥw ('escudo para milhões') e sbty n ḥfnw ('muralha para centenas de milhares')!",
+            curiosity: "Darnell mostra que a data da estela (III Pr.t 20) cai exatamente 7 dias após o início da batalha de Seti I contra o povo de Irem (III Pr.t 13), indicando o dia exato da vitória!",
+            followups: ["O que significa Ta-Seti?", "Me conta sobre o Reino de Cuxe", "O que eram os Medjay?"]
+        },
+        {
+            id: "cuxe-nubia-candaces",
+            title: "Kemet, Ta-Seti, Reino de Cuxe, 25ª Dinastia e Candaces",
+            source: "Nei Lopes (2011) — Dicionário da Antiguidade Africana",
+            keywords: ["cuxe", "kush", "nubia", "ta-seti", "ta-neter", "querma", "napata", "meroe", "candace", "kdke", "25 dinastia", "piye", "xabaca", "taharqa", "taharco", "djebel barcal", "meroita", "meroitica", "africa"],
+            answer: "Os egípcios chamavam a Núbia de Ta-Seti ('A Terra do Arco') e a região da Etiópia/Punt de Ta-Netjer ('A Terra do Sagrado'). No coração da Núbia floresceu o poderoso Reino de Cuxe (com capitais em Querma, Napata e Meroe). Na 25ª Dinastia (séc. VIII–VII a.C.), faraós cuxitas como Cachta, Piye, Xabaca, Taharca e Tanutamon reunificaram e governaram todo o vale do Nilo do Mediterrâneo até Cartum!",
+            example: "Em Meroe, grandes rainhas-mães soberanas governaram com poder civil e militar sob o título 𓎡𓂧𓎡𓁐 kdke (Candace) — como Amani-xaquete, Amanirenas (que negociou paz com o imperador romano Augusto!) e Amanitare.",
+            curiosity: "Entre os séculos III e II a.C., Meroe criou sua própria escrita alfabética (hieroglífica e cursiva) inspirada nos hieróglifos, mas com um avanço: usava um sinal separador entre palavras! E o Djebel Barcal era chamado de 'Olimpo dos Núbios'.",
+            followups: ["Quem foi Imhotep?", "Me fala sobre a filosofia e medicina em Kemet", "Como eram as escolas em Deir el-Medina?"]
+        },
+        {
+            id: "filosofia-medicina-deirelmedina",
+            title: "Imhotep, Sabedoria (Sbꜣyt), Medicina e Deir el-Medina",
+            source: "Nei Lopes (2011) & Gurgel Pereira (Gêneros Literários I)",
+            keywords: ["imhotep", "filosofia", "medicina", "sunt", "ebers", "deir el-medina", "seboyet", "sbayt", "ptah-hotep", "amenemope", "maat", "escriba", "literatura", "autobiografia", "instrucao"],
+            answer: "Kemet brilhou muito além das pirâmides: Imhotep (~2700 a.C., arquiteto de Djoser) foi médico, astrônomo e filósofo deificado séculos depois; sábios como Ptah-hotep, Kagemni e Amenemope criaram as 'Instruções' (sbꜣyt) centradas em Maat; e a medicina egípcia (sunt, registrada no Papiro Ebers com 811 receitas) já tinha oftalmologia, cirurgia, odontologia e até testes de gravidez!",
+            example: "Em Deir el-Medina (St-Mꜣꜥt, 'Lugar da Verdade'), vila dos construtores e escribas do Vale dos Reis, a maioria dos homens sabia ler e escrever — enquanto no resto do Egito a alfabetização ficava entre 1% e 2%!",
+            curiosity: "A literatura egípcia nasceu dentro das tumbas privadas do Reino Antigo: primeiro as listas de oferendas, depois as autobiografias morais e as Instruções de pai para filho!",
+            followups: ["O que são Ka, Ba e Akh?", "Me conta sobre o Conto dos Dois Irmãos", "Como funcionava a escrita hierática?"]
+        },
+        {
+            id: "ka-ba-akh",
+            title: "Os Três Princípios da Alma: Ka, Ba e Akh",
+            source: "Nei Lopes (2011) & Faulkner",
+            keywords: ["ka", "ba", "akh", "alma", "espirito", "identidade", "pesagem", "coracao", "imortalidade", "porta falsa"],
+            answer: "Para os antigos egípcios, o ser humano possuía três princípios espirituais essenciais: o Ka (𓂓, força vital/duplo que nascia com o corpo e se alimentava das oferendas através da porta falsa da tumba), o Ba (𓅽, pássaro com cabeça humana que representava a personalidade móvel presente na pesagem do coração) e o Akh (𓅜, a íbis com crista — o espírito transfigurado e imortal entre as estrelas).",
+            example: "Na fórmula funerária, todas as oferendas são direcionadas ao Ka: 𓈖𓂓𓈖 (n kꜣ n = 'para o Ka de...').",
+            curiosity: "Nei Lopes destaca que entre os povos Acã (Gana/Costa do Marfim), a alma se chama 'kra', e entre os Dogon (Mali) o símbolo do ancestral tem o mesmo desenho de braços erguidos do Ka egípcio!",
+            followups: ["Me explica a Fórmula de Oferenda", "Como era a pesagem do coração?", "O que significa mꜣꜥ-ḫrw?"]
+        },
+        {
+            id: "dois-irmaos-hieratico",
+            title: "O Conto dos Dois Irmãos e a Escrita Hierática",
+            source: "Moldenke (1898) & Roberson (2018)",
+            keywords: ["dois irmaos", "anubis", "bata", "orbiney", "annana", "rubrica", "tinta vermelha", "hieratico", "papiro", "ostraco", "jsesh", "software"],
+            answer: "O Conto dos Dois Irmãos (Papiro d'Orbiney, ~1200 a.C., copiado pelo bibliotecário Annana) foi escrito em Hierático — a forma cursiva dos hieróglifos usada no dia a dia em papiros e óstracos, sempre da direita para a esquerda! Os escribas trocavam o pincel para tinta vermelha (rubrica) para abrir capítulos e encerrar histórias (ỉw=f pw = 'Fim').",
+            example: "Sete sinais vindos do hierático/demótico entraram no alfabeto copta: 𓈙→ϣ (sh), 𓆑→ϥ (f), 𓐍→ϧ (kh), 𓎛→ϩ (h), 𓆓→ϫ (dj), 𓈎→ϭ (ch) e 𓏙→ϯ (ti)!",
+            curiosity: "Quer digitar seus próprios hieróglifos no PC? Antonio Fontoura recomenda o software gratuito JSesh (jsesh.qenherkhopeshef.org), feito por egiptólogos e usado nos livros modernos!",
+            followups: ["Quero ler o Conto dos Dois Irmãos!", "O que é o Manuel de Codage?", "Me dá um mini-desafio agora!"]
+        },
+        {
+            id: "nomes-estrangeiros",
+            title: "Como Escrever Seu Nome em Hieróglifos (Método Ptolemaico)",
+            source: "Antonio Fontoura (Cap. 3 — Desafio)",
+            keywords: ["meu nome", "escrever nome", "nome estrangeiro", "pedro", "cleopatra", "vogal", "vogais", "leao", "l", "o"],
+            answer: "Nomes egípcios eram pequenas frases cheias de significado (ex.: Ramsés = 'Rá o gerou'). Para nomes estrangeiros (como Cleópatra, Ptolomeu ou o seu próprio!), os escribas ptolomaicos adaptaram sinais fonéticos pelo SOM (não letra por letra): 𓄿 para A, 𓇋 para E, 𓇌 para I, 𓅱 para U, 𓍯 para O e o leão 𓃭 para L!",
+            example: "Pelo som, 'J' (como em João ou Rogério) usa a cobra 𓆓 (dj), nunca 𓎼 (que soa sempre 'g' duro como em gato). E você pode testar seu nome agora mesmo na aba Criar (Construtor de Cartucho)!",
+            curiosity: "Em nomes femininos, os egípcios costumavam fechar o cartucho com o pão 𓏏 (t) e o ovo 𓆇 ou mulher sentada 𓁐!",
+            followups: ["Quais são os 5 grandes nomes do Faraó?", "O que é o Cartucho?", "Me dá um mini-desafio agora!"]
+        }
+    ];
+
+    const nemesSession = {
+        usedKbIds: [],
+        seenAngles: {},
+        lastKbId: null,
+        usedCuriosityIdx: [],
+        pendingQuiz: null
+    };
+
+    function normText(s) {
+        return String(s || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9\s=.\-𓀀-𓐯]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    const STOPWORDS = new Set([
+        "a", "o", "as", "os", "um", "uma", "uns", "umas", "de", "do", "da", "dos", "das",
+        "em", "no", "na", "nos", "nas", "por", "para", "pra", "com", "sem", "sob", "sobre",
+        "que", "qual", "quais", "quem", "como", "onde", "quando", "porque", "por", "me",
+        "te", "se", "eu", "voce", "ele", "ela", "nos", "eles", "elas", "isso", "isto",
+        "esse", "essa", "este", "esta", "aqui", "ali", "la", "muito", "mais", "menos",
+        "e", "ou", "mas", "tambem", "ja", "nao", "sim", "ser", "estar", "ter", "fazer",
+        "pode", "explica", "explicar", "fala", "falar", "conta", "contar", "diga", "diz",
+        "sobre", "nemes", "significa", "significado", "palavra", "egipcio", "egipcia", "hieroglifo", "hieroglifos"
+    ]);
+
+    function tokenize(s) {
+        return normText(s).split(" ").filter(t => t.length >= 2 && !STOPWORDS.has(t));
+    }
+
+    function getAllFlashcardsFlat() {
+        const list = [];
+        Object.keys(FLASHCARD_DECKS).forEach(dk => {
+            const deck = FLASHCARD_DECKS[dk];
+            deck.cards.forEach(c => {
+                list.push({ ...c, deckKey: dk, deckTitle: deck.title, source: deck.source });
+            });
+        });
+        return list;
+    }
+
+    function searchKnowledge(queryText, topN) {
+        const qNorm = normText(queryText);
+        const tokens = tokenize(queryText);
+        const scored = NEMES_KB.map(item => {
+            let score = 0;
+            const titleN = normText(item.title);
+            const ansN = normText(item.answer + " " + item.example + " " + item.curiosity);
+            item.keywords.forEach(kw => {
+                const kN = normText(kw);
+                if (kN && qNorm.includes(kN)) score += (kN.includes(" ") ? 14 : 9);
+            });
+            tokens.forEach(t => {
+                if (titleN.includes(t)) score += 6;
+                if (item.keywords.some(kw => normText(kw).includes(t))) score += 5;
+                if (ansN.includes(t)) score += 2;
+            });
+            // Pequena penalidade se já foi respondida recentemente (evita ficar preso)
+            if (nemesSession.usedKbIds.slice(-3).includes(item.id) && score < 12) {
+                score -= 2;
+            }
+            return { item, score };
+        }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+        return scored.slice(0, topN || 3);
+    }
+
+    function searchFlashcards(queryText) {
+        const qNorm = normText(queryText);
+        const tokens = tokenize(queryText);
+        const all = getAllFlashcardsFlat();
+        let best = null;
+        let bestScore = 0;
+
+        all.forEach(c => {
+            let sc = 0;
+            if (c.g && queryText.includes(c.g)) sc += 30;
+            const ptN = normText(c.pt);
+            const trN = normText(c.tr);
+            const tipN = normText(c.tip);
+            const mainPt = ptN.split("/")[0].split("(")[0].trim();
+            if (mainPt.length >= 3 && qNorm.includes(mainPt)) sc += 14;
+            if (trN.length >= 2 && qNorm.includes(trN)) sc += 12;
+            tokens.forEach(t => {
+                if (t.length >= 3 && ptN.includes(t)) sc += 5;
+                if (t.length >= 2 && trN.includes(t)) sc += 4;
+                if (t.length >= 4 && tipN.includes(t)) sc += 2;
+            });
+            if (sc > bestScore) {
+                bestScore = sc;
+                best = c;
+            }
+        });
+        return bestScore >= 6 ? best : null;
+    }
+
+    function updateDynamicNemesChips(suggestions) {
+        const chipsBox = document.getElementById("nemesChips");
+        if (!chipsBox) return;
+        const list = (suggestions && suggestions.length)
+            ? suggestions.slice(0, 3)
+            : ["📖 Explicar lição atual", "🎭 Outra curiosidade", "🎯 Mini-desafio"];
+
+        chipsBox.innerHTML = "";
+        list.forEach(label => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "px-2.5 py-1 rounded-full theme-subtle text-[11px] font-bold cursor-pointer hover:scale-[1.03] transition";
+            btn.textContent = label;
+            btn.addEventListener("click", () => {
+                const inp = document.getElementById("nemesInput");
+                const sendBtn = document.getElementById("nemesSendBtn");
+                if (inp && sendBtn) {
+                    inp.value = label.replace(/^[^\wÀ-ú𓀀-𓐯]+/, "").trim();
+                    sendBtn.click();
+                }
+            });
+            chipsBox.appendChild(btn);
+        });
+    }
+
+    function buildMiniQuiz() {
+        const all = getAllFlashcardsFlat();
+        const card = all[Math.floor(Math.random() * all.length)];
+        nemesSession.pendingQuiz = card;
+        updateDynamicNemesChips(["💡 Dica do desafio", "👀 Revelar resposta", "🎲 Outro desafio"]);
+        return {
+            mood: "funny",
+            text: `🎯 Mini-desafio da Casa da Vida! O que significa ${card.g} (${card.tr})? [${card.source}] — Arrisca a tradução ou pede uma dica!`
+        };
+    }
+
+    function smartOfflineReply(userText, ctx) {
+        const nome = (ctx && ctx.scribeName) || "escriba";
+        const qNorm = normText(userText);
+        const rawLower = String(userText || "").toLowerCase();
+
+        // 0. Se houver um mini-desafio ativo
+        if (nemesSession.pendingQuiz) {
+            const pq = nemesSession.pendingQuiz;
+            if (qNorm.includes("dica")) {
+                return {
+                    mood: "happy",
+                    text: `💡 Dica pro desafio de ${pq.g} (${pq.tr}): ${pq.tip}`
+                };
+            }
+            if (qNorm.includes("revelar") || qNorm.includes("resposta") || qNorm.includes("nao sei") || qNorm.includes("desisto")) {
+                nemesSession.pendingQuiz = null;
+                updateDynamicNemesChips(["🎯 Outro desafio", "🎭 Curiosidade inédita", "📚 Falso Plural"]);
+                return {
+                    mood: "eureka",
+                    text: `A resposta era "${pq.pt}"! ${pq.g} (${pq.tr}) — ${pq.tip} (${pq.source})`
+                };
+            }
+            if (qNorm.includes("outro desafio") || qNorm.includes("mini desafio")) {
+                return buildMiniQuiz();
+            }
+            // Checa se o usuário acertou
+            const ansTokens = tokenize(pq.pt);
+            const hit = ansTokens.some(t => t.length >= 3 && qNorm.includes(t));
+            if (hit) {
+                nemesSession.pendingQuiz = null;
+                updateDynamicNemesChips(["🎯 Outro desafio", "🎭 Curiosidade inédita", "📜 Me conta sobre Cuxe"]);
+                return {
+                    mood: "eureka",
+                    text: `Boa, ${nome}! Acertou em cheio! 🎉 ${pq.g} (${pq.tr}) = "${pq.pt}". ${pq.tip}`
+                };
+            }
+        }
+
+        // 1. Mini-desafio sob demanda
+        if (qNorm.includes("desafio") || qNorm.includes("quiz") || qNorm.includes("me testa") || qNorm.includes("testar")) {
+            return buildMiniQuiz();
+        }
+
+        // 2. Saudações e agradecimentos variados (anti-repetição!)
+        if (/^(oi|ola|opa|e ai|eai|salve|bom dia|boa tarde|boa noite|em hotep|m htp|tudo bem)\b/.test(qNorm) && qNorm.length <= 28) {
+            const greetings = [
+                `Em Hotep, ${nome}! 𓆄 Minha estante acabou de ganhar Gurgel Pereira, Ciro Cardoso, Francis Oliveira, Fontoura, Nei Lopes e Darnell. O que vamos decifrar hoje?`,
+                `Salve, ${nome}! 𓋹 Já estou com o papiro aberto e o pincel molhado. Quer tirar uma dúvida de gramática, caçar uma palavra ou encarar um mini-desafio?`,
+                `Opa, ${nome}! Tudo em equilíbrio segundo Maat por aqui 𓆄. Me pergunta sobre qualquer sinal de Gardiner, regra gramatical ou história de Kemet e Cuxe!`
+            ];
+            updateDynamicNemesChips(["🎯 Mini-desafio", "📚 O que é Falso Plural?", "👑 Os 5 nomes do Faraó"]);
+            return { mood: "happy", text: greetings[Math.floor(Math.random() * greetings.length)] };
+        }
+        if (/^(obrigad|valeu|show|top|perfeito|entendi|massa|legal|boa)\b/.test(qNorm) && qNorm.length <= 32) {
+            const thanks = [
+                `Tamo junto, ${nome}! 𓆄 Qualquer nó nos hieróglifos, pode chamar.`,
+                `Sempre às ordens na Casa da Vida, ${nome}! Quer puxar outro tópico ou tentar um mini-desafio?`,
+                `Que bom que curtiu! 𓋹 Quando quiser aprofundar outro capítulo das suas bibliografias, é só mandar.`
+            ];
+            return { mood: "happy", text: thanks[Math.floor(Math.random() * thanks.length)] };
+        }
+
+        // 3. Aprofundar o último tópico ("mais", "exemplo", "continua", "aprofundar")
+        if (nemesSession.lastKbId && /^(mais|exemplo|outro exemplo|continua|aprofund|curiosidade sobre|detalh)/.test(qNorm)) {
+            const lastItem = NEMES_KB.find(k => k.id === nemesSession.lastKbId);
+            if (lastItem) {
+                const seen = nemesSession.seenAngles[lastItem.id] || 0;
+                nemesSession.seenAngles[lastItem.id] = seen + 1;
+                if (seen % 2 === 0) {
+                    return { mood: "eureka", text: `📌 Exemplo prático de "${lastItem.title}" (${lastItem.source}): ${lastItem.example}` };
+                } else {
+                    return { mood: "funny", text: `🎭 Curiosidade extra sobre "${lastItem.title}": ${lastItem.curiosity}` };
+                }
+            }
+        }
+
+        // 4. Curiosidade inédita (sem repetir até zerar o baralho!)
+        if (qNorm.includes("curiosidade") || qNorm.includes("palestra")) {
+            const pool = [
+                ...((ctx && ctx.curiosities) || []),
+                ...NEMES_KB.map(k => `${k.curiosity} [${k.source}]`)
+            ];
+            if (nemesSession.usedCuriosityIdx.length >= pool.length) {
+                nemesSession.usedCuriosityIdx = [];
+            }
+            const avail = pool.map((_, i) => i).filter(i => !nemesSession.usedCuriosityIdx.includes(i));
+            const pickIdx = avail[Math.floor(Math.random() * avail.length)];
+            nemesSession.usedCuriosityIdx.push(pickIdx);
+            updateDynamicNemesChips(["🎭 Outra curiosidade", "🎯 Mini-desafio", "📜 Reino de Cuxe e Candaces"]);
+            return {
+                mood: "funny",
+                text: `Anota essa pra arrasar na palestra, ${nome}: ${pool[pickIdx]}`
+            };
+        }
+
+        // 5. Lição atual / Modo livre
+        if (qNorm.includes("modo livre")) {
+            const total = (ctx && ctx.totalLessons) || 90;
+            const done = (ctx && ctx.doneCount) || 0;
+            const rem = Math.max(0, total - done);
+            return {
+                mood: (ctx && ctx.completedOnce) ? "eureka" : "happy",
+                text: (ctx && ctx.completedOnce)
+                    ? `O Modo Livre já está desbloqueado pra você, ${nome}! Pode ligar ou desligar lá no topo.`
+                    : `O Modo Livre começa trancado (🔒) para garantir uma jornada completa! Faltam ${rem} de ${total} lições para liberar tudo — e enquanto isso você pode treinar livremente nos 112 flashcards e no Óstraco na aba Praticar!`
+            };
+        }
+        if (qNorm.includes("licao atual") || (qNorm.includes("explicar") && qNorm.includes("licao"))) {
+            if (ctx && ctx.activeLesson) {
+                const al = ctx.activeLesson;
+                return { mood: "eureka", text: `Na lição "${al.title}" (${al.src || "Trilha"}): ${al.brief} 💡 Dica: ${al.nemesTip}` };
+            }
+            return { mood: "happy", text: `Abre qualquer lição na aba Curso, ${nome}, e clica aqui de novo que eu te explico tim-tim por tim-tim!` };
+        }
+
+        // 6. Busca exata por código de Gardiner (ex: G1, S34, D21) ou hieróglifo digitado
+        if (ctx && ctx.glyphs) {
+            const byGlyph = ctx.glyphs.find(g => userText.includes(g.glyph));
+            const byCode = ctx.glyphs.find(g => new RegExp("(^|[^a-z0-9])" + g.gardiner.toLowerCase() + "($|[^a-z0-9])").test(rawLower));
+            const gHit = byGlyph || byCode;
+            if (gHit) {
+                updateDynamicNemesChips(["🎯 Mini-desafio", "📚 Complementos fonéticos", "🎭 Curiosidade inédita"]);
+                return {
+                    mood: "eureka",
+                    text: `Achei na Lista de Gardiner! ${gHit.glyph} (${gHit.gardiner}) tem som "${gHit.sound}", significa "${gHit.meaning}" e retrata: ${gHit.depiction}. ${gHit.note || ""}`
+                };
+            }
+        }
+
+        // 7. Busca na Base de Conhecimento Bibliográfica (NEMES_KB)
+        const kbHits = searchKnowledge(userText, 3);
+        const fcHit = searchFlashcards(userText);
+
+        // Se o usuário perguntou "como se escreve X" ou "o que significa X", prioriza flashcard/vocabulário quando muito relevante
+        const askingWord = qNorm.includes("como se escreve") || qNorm.includes("significa") || qNorm.includes("traduz") || qNorm.includes("palavra");
+        if (askingWord && fcHit) {
+            updateDynamicNemesChips(["🎯 Mini-desafio", "🎭 Curiosidade inédita", "📚 Genitivo e posse"]);
+            return {
+                mood: "eureka",
+                text: `Achei no léxico! ${fcHit.g} (${fcHit.tr}) = "${fcHit.pt}". 💬 ${fcHit.tip} [${fcHit.source}]`
+            };
+        }
+
+        if (kbHits.length > 0 && kbHits[0].score >= 6) {
+            const best = kbHits[0].item;
+            const seenCount = nemesSession.seenAngles[best.id] || 0;
+            nemesSession.seenAngles[best.id] = seenCount + 1;
+            nemesSession.lastKbId = best.id;
+            nemesSession.usedKbIds.push(best.id);
+            if (nemesSession.usedKbIds.length > 10) nemesSession.usedKbIds.shift();
+
+            updateDynamicNemesChips(best.followups);
+
+            // Varia o ângulo se o usuário voltar ao mesmo assunto!
+            if (seenCount === 0) {
+                return {
+                    mood: "eureka",
+                    text: `📚 ${best.title} (${best.source}): ${best.answer}\n\n📌 Exemplo: ${best.example}`
+                };
+            } else if (seenCount === 1) {
+                return {
+                    mood: "funny",
+                    text: `Aprofundando em ${best.title} (${best.source}): ${best.curiosity}\n\n📌 Olha na prática: ${best.example}`
+                };
+            } else {
+                const related = kbHits[1] ? kbHits[1].item : NEMES_KB.find(k => !nemesSession.usedKbIds.includes(k.id)) || best;
+                return {
+                    mood: "eureka",
+                    text: `Pra não ficar repetitivo sobre ${best.title}, olha um tema que conecta direto com isso — ${related.title} (${related.source}): ${related.answer}`
+                };
+            }
+        }
+
+        // 8. Busca nos 112 flashcards bibliográficos
+        if (fcHit) {
+            updateDynamicNemesChips(["🎯 Mini-desafio", "🎭 Curiosidade inédita", "📚 Explicar Falso Plural"]);
+            return {
+                mood: "eureka",
+                text: `Encontrei nos flashcards (${fcHit.source})! ${fcHit.g} (${fcHit.tr}) significa "${fcHit.pt}". ${fcHit.tip}`
+            };
+        }
+
+        // 9. Busca nos compostos e significados de Gardiner do index.html
+        if (ctx && ctx.compounds) {
+            const foundComp = ctx.compounds.find(c =>
+                rawLower.includes(c.pt.toLowerCase().split("(")[0].trim()) ||
+                rawLower.includes(c.s.toLowerCase())
+            );
+            if (foundComp) {
+                return {
+                    mood: "eureka",
+                    text: `Essa eu sei! ${foundComp.g} (${foundComp.s}) significa "${foundComp.pt}". ${foundComp.note}`
+                };
+            }
+        }
+        if (ctx && ctx.glyphs) {
+            const byMeaning = ctx.glyphs.find(g =>
+                g.meaning.length > 3 && !g.meaning.startsWith("Sinal ") &&
+                rawLower.includes(g.meaning.toLowerCase().split("/")[0].trim())
+            );
+            if (byMeaning) {
+                return {
+                    mood: "eureka",
+                    text: `Achei no meu papiro! ${byMeaning.glyph} (Gardiner ${byMeaning.gardiner}) tem som "${byMeaning.sound}", significa "${byMeaning.meaning}" e retrata: ${byMeaning.depiction}. ${byMeaning.note || ""}`
+                };
+            }
+        }
+
+        // 10. Fallback inteligente e variado (nunca a mesma frase travada!)
+        const unseen = NEMES_KB.filter(k => !nemesSession.usedKbIds.includes(k.id));
+        const pool = unseen.length >= 2 ? unseen : NEMES_KB;
+        const s1 = pool[Math.floor(Math.random() * pool.length)];
+        const s2 = pool[(pool.indexOf(s1) + 1) % pool.length];
+        updateDynamicNemesChips([`📚 ${s1.title.split("(")[0].trim().slice(0, 26)}`, `📚 ${s2.title.split("(")[0].trim().slice(0, 26)}`, "🎯 Mini-desafio"]);
+
+        const fallbacks = [
+            `Essa me pegou desprevenido no Modo Offline, ${nome}! 😅 Mas posso te ajudar com qualquer código de Gardiner (ex.: G1, S34, V30), gramática (Falso Plural, Estativo, Regra de Gunn, Genitivo), estelas (Semna II, Seti I em Kurkur) ou Reino de Cuxe!`,
+            `Ainda não tenho uma ficha exata pra isso no modo offline, ${nome}, mas dá uma olhada nos botões aqui embaixo ou pergunta sobre uma palavra em português/transliteração (ex.: "como se escreve amigo" ou "o que é nb?")!`,
+            `Boa pergunta, ${nome}! No modo offline eu respondo sobre as 10 bibliografias do Kemet Studio, os 1.072 sinais de Gardiner e os 112 flashcards. Quer tentar um mini-desafio ou escolher um dos temas sugeridos abaixo?`
+        ];
+        return {
+            mood: "surprised",
+            text: fallbacks[Math.floor(Math.random() * fallbacks.length)]
+        };
+    }
+
+    function getRagContext(userText) {
+        const kbHits = searchKnowledge(userText, 3);
+        const fcHit = searchFlashcards(userText);
+        const parts = [];
+        kbHits.forEach(h => {
+            parts.push(`[${h.item.source}] ${h.item.title}: ${h.item.answer} Exemplo: ${h.item.example}`);
+        });
+        if (fcHit) {
+            parts.push(`[Flashcard • ${fcHit.source}] ${fcHit.g} (${fcHit.tr}) = ${fcHit.pt}. ${fcHit.tip}`);
+        }
+        return parts.join("\n");
+    }
+
+    window.KemetNemesBrain = {
+        reply: smartOfflineReply,
+        getRagContext: getRagContext,
+        kbCount: NEMES_KB.length
+    };
+
+    // ==================== 12. BOOT BLINDADO ====================
     let booted = false;
     function boot() {
         if (booted) return;
@@ -1631,6 +2307,12 @@
         try { setupStoriesPanel(); } catch (e) { console.error("[Kemet v5] Histórias:", e); }
         try { setupPracticePanel(); } catch (e) { console.error("[Kemet v5] Praticar:", e); }
         try { setupCartouchesInBuilder(); } catch (e) { console.error("[Kemet v5] Cartuchos:", e); }
+        try {
+            const lbl = document.getElementById("nemesStatusLabel");
+            if (lbl && lbl.textContent.includes("Modo Offline")) {
+                lbl.textContent = "Cérebro Bibliográfico • 10 fontes";
+            }
+        } catch (e) {}
         try { navigateTo("inicio"); } catch (e) { console.error("[Kemet v5] Nav:", e); }
     }
 
