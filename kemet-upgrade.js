@@ -1,5 +1,5 @@
 /* ============================================================================
-   KEMET STUDIO — LAYOUT APP NATIVO + 6 CAPAS REAIS + BIBLIOGRAFIAS (v5)
+   KEMET STUDIO — LAYOUT APP NATIVO + 6 CAPAS REAIS + 12 BARALHOS DE FLASHCARDS (v6)
    Preserva intactos: 820 questões, 1.072 símbolos de Gardiner, Nemes e Supabase.
    ============================================================================ */
 (function () {
@@ -16,6 +16,100 @@
     ];
 
     const FLASHCARD_DECKS = {
+        gurgel: {
+            title: "Gramática Fundamental (Gurgel Pereira)",
+            source: "Gurgel Pereira (2016) — Gramática Fundamental de Egípcio Hieroglífico",
+            cards: [
+                { g: "𓅓𓂋", tr: "jmj-rꜣ (mr)", pt: "Superintendente / Ministro / Administrador", tag: "Lição F1.3.1", tip: "Literalmente 'a fala de comando está nele' (nisba jmj + rꜣ). Ex.: jmj-rꜣ pr-ḥḏ (ministro do tesouro) e jmj-rꜣ mšꜥ (general)." },
+                { g: "𓊹𓉗", tr: "ḥw.t-nṯr", pt: "Templo ('Recinto do Deus')", tag: "Lição E5", tip: "Antecipação honorífica: nṯr é escrito antes por reverência, mas a fala e a transliteração mantêm a ordem ḥw.t-nṯr." },
+                { g: "𓈗𓏥", tr: "mw (Falso Plural)", pt: "Água (substantivo singular com Z2)", tag: "Lição E2 §1", tip: "Líquidos (mw, jrp), matérias-primas (nbw, snṯr), coletivos (mšꜥ) e abstratos (nfrw) usam os 3 traços Z2 mas continuam no singular!" },
+                { g: "𓊖𓏤𓏤", tr: "njw.tj (Falso Dual)", pt: "Duas cidades OU Citadino / Urbano (nisba)", tag: "Lição E2 §2", tip: "Como o dual feminino -.tj e o adjetivo nisba coincidem graficamente, o contexto define se é 'duas cidades' ou 'habitante da cidade'." },
+                { g: "𓄤𓁷𓏤", tr: "nfr ḥr", pt: "Aquele que tem rosto belo / Gentil", tag: "Lição F3 §3", tip: "Construção de posse: diferente de ḥr nfr ('rosto belo'), aqui o adjetivo vem ANTES do substantivo em status constructus." },
+                { g: "𓎡𓇋", tr: "ky / k.t / kj.wj", pt: "Outro / Outra / Outros", tag: "Lição F3 §1", tip: "Exceção famosa à ordem dos adjetivos: ky sempre vem ANTES do substantivo modificado (ex.: k.t (j)ḫ.t = outra coisa)." },
+                { g: "𓅨𓂋𓏤𓅨𓂋𓏥", tr: "wr wr.w", pt: "O maior de todos ('o grande dos grandes')", tag: "Lição F4.2", tip: "Superlativo por ligação genitiva direta! Outro clássico é nṯr nṯr.w ('Deus dos deuses') e wr jmj sꜥḥ.w ('o maior dos dignitários')." },
+                { g: "𓈞𓏏𓈖𓏏𓃀", tr: "ḥm.t n.t wꜥb", pt: "A esposa do sacerdote purificador", tag: "Lição E4.4 §2", tip: "No genitivo indireto egípcio, o adjetivo genitivo (n, n.t, n.w) concorda com o PRIMEIRO substantivo (ḥm.t, feminino), e não com o segundo!" },
+                { g: "𓊪𓄿𓇋𓆑𓉐", tr: "pꜣy=f pr", pt: "A casa dele (Artigo Possessivo)", tag: "Lição H2.4.1", tip: "Evolução do Egípcio Médio tardio: pꜣy concorda com o objeto possuído (pr, masc.) e =f concorda com o possuidor ('ele')." },
+                { g: "𓆓𓂧𓇋𓈖𓆑", tr: "ḏd.jn=f", pt: "Então ele disse... (Sequencial Narrativo)", tag: "Lição S", tip: "O afixo -.jn encadeia eventos nas histórias (como O Náufrago e Papiro Westcar). Os outros sequenciais são -.ḫr e -.kꜣ." },
+                { g: "𓇋𓅱𓀀𓃀𓎡𓅱𓇋", tr: "jw=j wꜥb.kwj", pt: "Eu estou puro (Estativo 1ª pessoa)", tag: "Lição T", tip: "O Estativo (pseudo-particípio) expressa o estado resultante. A terminação .kwj é marca exclusiva da 1ª pessoa do singular!" },
+                { g: "𓏏𓅓", tr: "tm (verbo de negação)", pt: "Não fazer / Cessar de", tag: "Lição Z", tip: "Verbo auxiliar de negação usado para negar infinitivos, particípios, formas relativas e subjuntivos." },
+                { g: "𓊗𓏤𓏤", tr: "sp 2", pt: "Duas vezes (Repetição / Intensidade)", tag: "Lição I3", tip: "Manda repetir uma fala (m snḏ sp 2 = 'Não tema! Não tema!') ou intensifica um adjetivo (wr sp 2 = 'muito grande')." },
+                { g: "𓆓𓋴𓆑", tr: "ḏs=f", pt: "Ele mesmo / Próprio (Reflexivo)", tag: "Lição I2", tip: "Combina ḏs ('próprio') com o sufixo pronominal: jb=j ḏs=j ('meu próprio coração'), m rn Rꜥ ḏs=f ('em nome do próprio Rá')." }
+            ]
+        },
+        cardoso: {
+            title: "Sintaxe & Textos Reais (Ciro F. Cardoso)",
+            source: "Ciro Flamarion Cardoso (2000) — Curso de Língua Egípcia",
+            cards: [
+                { g: "𓋴𓈎𓂋𓋹", tr: "sqr-ꜥnḫ", pt: "Prisioneiro / Cativo (lit. 'golpeado vivo')", tag: "Cardoso p. 4", tip: "Exemplo clássico de duas palavras fundidas por hífen formando um novo conceito composto." },
+                { g: "𓄔𓅓𓏏𓅱𓆑", tr: "sḏm.tw=f", pt: "Ele é ouvido (Passivo impessoal)", tag: "Cardoso p. 27", tip: "A partícula .tw inserida após a raiz verbal gera a voz passiva tanto no presente quanto no passado (sḏm.n.tw=f)." },
+                { g: "𓄔𓅓𓏏𓇋𓆑𓇋", tr: "sḏm.ty.fy", pt: "Aquele que vier a ouvir (Particípio Futuro)", tag: "Cardoso p. 69", tip: "Muito comum nas invocações aos vivos em estelas: swꜣ.t(y).sn ('aqueles que vierem a passar por esta tumba')." },
+                { g: "𓋹𓏥𓁶𓏥𓇿", tr: "ỉ ꜥnḫw tpyw tꜣ", pt: "Ó vivos que estais sobre a terra!", tag: "Estela Userur (BM 579)", tip: "Abertura clássica da Invocação aos Vivos, pedindo aos passantes que recitem uma oferenda de voz." },
+                { g: "𓇓𓏏𓈖𓊵𓏙𓊪𓄿𓇋𓏏𓈖", tr: "ḥtp-dỉ-nsw pꜣ Ỉtn ꜥnḫ", pt: "Oferenda real ao Aton vivo (Amarna)", tag: "Cardoso p. 75", tip: "No período de Akhenaton, o Aton vivo substituiu Osíris na fórmula funerária — uma ruptura radical na religião egípcia!" },
+                { g: "𓇋𓅱𓎡𓏏𓎛𓈖𓏏𓇋", tr: "ỉw=k tḥn.t(ỉ) ꜥn.tỉ wsr.t(ỉ)", pt: "És resplandecente, formoso e forte", tag: "Pequeno Hino a Aton", tip: "Três estativos em sequência louvando o disco solar Aton ao nascer no horizonte (Tumba de Apy, Amarna)." },
+                { g: "𓁶𓂋𓂧𓈖𓈞𓋴𓏏", tr: "tp-rd n ḥmst n ṯꜣty", pt: "Instrução para a audiência do Vizir", tag: "Tumba de Rekhmira", tip: "Abre 'As Obrigações do Vizir': o vizir sentava na cadeira phdw com 40 bastões de couro dispostos à sua frente." },
+                { g: "𓇋𓅓𓈖𓊵𓏏𓊪𓅭𓇳", tr: "ḥr(y)-ỉst m st-mꜣꜥt", pt: "Capataz no Lugar da Verdade (Deir el-Medina)", tag: "Estela de Neferhotep", tip: "St-mꜣꜥt ('Lugar da Verdade') era o nome oficial da necrópole tebana dos construtores do Vale dos Reis!" },
+                { g: "𓇋𓈖𓎡𓇓𓆓𓂧𓁹", tr: "ỉnk nsw ḏdw ỉrw", pt: "Eu sou um rei cuja fala é a ação", tag: "Estela de Semna II", tip: "Proclamação de Senusret III (Ano 16, 1862 a.C.) na fronteira da Núbia: combina dois particípios diretos (ḏdw ỉrw)." },
+                { g: "𓅓𓂋𓂧𓇋𓅱", tr: "ḥdỉ / ḫntỉ", pt: "Navegar para o norte (ḥdỉ) / para o sul (ḫntỉ)", tag: "Cardoso p. 33", tip: "No Egito o Nilo guia tudo: descer a correnteza é ir ao norte (ḥdỉ); subir a vela contra a corrente é ir ao sul (ḫntỉ)!" },
+                { g: "𓂋𓂧𓂋𓆑", tr: "r-ḏr=f / mỉ-qd=f", pt: "Inteiro / Todo ('até seu limite' / 'como sua forma')", tag: "Cardoso p. 43", tip: "Duas expressões idiomáticas super frequentes para dizer 'o país inteiro' (tꜣ pn r-ḏr=f) ou 'toda a rua' (mỉ-qd=s)." },
+                { g: "𓈖𓏏𓏏𓂜𓏏𓏏", tr: "ntt ỉwtt", pt: "Tudo ('o que existe e o que não existe')", tag: "Cardoso p. 59", tip: "Combina o nisba relativo afirmativo ntt com o negativo ỉwtt — jeito poético egípcio de abranger a totalidade!" }
+            ]
+        },
+        oliveira: {
+            title: "Dicionário Hieróglifo–Português (Francis Oliveira)",
+            source: "Francis L. R. de Oliveira (2008) — A Escrita Sagrada do Egito Antigo",
+            cards: [
+                { g: "𓇋𓅱𓅓𓊵𓏏𓊪", tr: "ỉw m ḥtp", pt: "Venha em paz!", tag: "Oliveira — Epígrafe", tip: "Saudação hospitaleira que abre o dicionário brasileiro de Francis Oliveira." },
+                { g: "𓎡𓆑𓄿𓄣", tr: "kfꜣ-ỉb", pt: "Cuidadoso / Atento / Discreto", tag: "Oliveira p. 25", tip: "Mais uma expressão formada com ỉb ('coração/mente'): o egípcio descreve traços de caráter pelo estado do coração!" },
+                { g: "𓂧𓈖𓋴𓄣", tr: "dns-ỉb", pt: "Discreto / Ponderado ('pesado de coração')", tag: "Oliveira p. 28", tip: "Ter o coração 'pesado/firme' (dns) significava ser sério, confiável e saber guardar segredos." },
+                { g: "𓁷𓏤𓂝𓏤𓏤", tr: "ḥr-ꜥwy", pt: "Imediatamente / Na mesma hora", tag: "Oliveira p. 39", tip: "Literalmente 'sobre os dois braços' — expressão muito comum em ordens reais e narrativas!" },
+                { g: "𓋴𓈙𓏏𓍔𓄿𓏴𓏥", tr: "sštꜣ", pt: "Segredo / Mistério sagrado", tag: "Oliveira p. 107", tip: "Usada em títulos sacerdotais como ḥry-sštꜣ ('chefe dos segredos / mestre dos mistérios')." },
+                { g: "𓐍𓈖𓅓𓋴𓀙", tr: "ḫnms", pt: "Amigo / Companheiro", tag: "Oliveira p. 129", tip: "Na Estela do harpista Neferhotep, foi justamente seu ḫnms (amigo) quem encomendou a estela em sua homenagem." },
+                { g: "𓇆𓅨𓂋𓈙", tr: "wꜣḏ-wr", pt: "Mar ('O Grande Verde')", tag: "Oliveira p. 125", tip: "Nome poético dado pelos egípcios ao Mar Mediterrâneo e ao Mar Vermelho: literalmente 'o grande verde'!" },
+                { g: "𓆤𓏏𓏊𓏥", tr: "bỉt", pt: "Mel", tag: "Oliveira p. 23", tip: "A mesma abelha 𓆤 que simboliza o Baixo Egito (bỉty) escreve a palavra 'mel' (bỉt)!" },
+                { g: "𓆓𓂝𓊡", tr: "ḏꜥ", pt: "Tempestade / Ventania", tag: "Oliveira p. 29", tip: "Leva o determinativo da vela enfunada 𓊡 (P5) — a mesma de ṯꜣw ('vento / sopro da vida')." },
+                { g: "𓋴𓐍𓂋𓏛", tr: "sḫr", pt: "Plano / Conselho / Pensamento / Modo de agir", tag: "Oliveira p. 103", tip: "Aparece tanto na Estela de Seti I quanto em O Náufrago: 'o plano / desígnio' de um rei ou deus." },
+                { g: "𓂋𓈙𓅱𓏏𓂉𓏛", tr: "ršwt", pt: "Alegria / Regozijo", tag: "Oliveira p. 95", tip: "Repare no determinativo do nariz 𓂉 (D19): para os egípcios, respirar fundo e sentir alegria estavam ligados!" },
+                { g: "𓋴𓏠𓈖𓐍𓍊𓏛", tr: "smnḫ", pt: "Aperfeiçoar / Restaurar / Embelezar", tag: "Oliveira p. 103", tip: "Verbo causativo (s- + mnḫ) favorito dos faraós ao restaurar templos e monumentos antigos." },
+                { g: "𓋴𓋹𓈖𓐍", tr: "sꜥnḫ", pt: "Fazer viver / Perpetuar / Nutrir", tag: "Oliveira p. 105", tip: "Causativo de ꜥnḫ ('viver'): sꜥnḫ rn=f ('fazer viver o nome dele') era o maior presente a um ancestral." },
+                { g: "𓊪𓏏𓂋𓁻", tr: "ptr", pt: "Contemplar / Observar", tag: "Oliveira p. 88", tip: "Com o determinativo do olho pintado 𓁻 (D6), significa contemplar; sem ele, ptr é o interrogativo 'Quem? / O quê?'!" }
+            ]
+        },
+        fontoura: {
+            title: "Templos, Estelas & Fórmulas (Antonio Fontoura)",
+            source: "Antonio Fontoura (2017) — Hieróglifos Egípcios",
+            cards: [
+                { g: "𓅃𓊁", tr: "Ḥr (Nome de Hórus)", pt: "1º dos 5 Grandes Nomes do Faraó (no Serekh)", tag: "Fontoura Cap. 5", tip: "O falcão Hórus pousado sobre a fachada do palácio (serekh) representa o faraó como Hórus vivo." },
+                { g: "𓅒", tr: "Nbty ('As Duas Damas')", pt: "2º Grande Nome (Nekhbet do Sul + Wadjet do Norte)", tag: "Fontoura Cap. 5", tip: "Une a deusa-abutre do Alto Egito e a deusa-cobra do Baixo Egito sobre dois cestos nb." },
+                { g: "𓅉", tr: "Ḥr-nbw (Hórus de Ouro)", pt: "3º Grande Nome do Faraó", tag: "Fontoura Cap. 5", tip: "Falcão Hórus pousado sobre o colar de ouro 𓋞 (nbw), simbolizando eternidade e brilho divino." },
+                { g: "𓎟𓁹𓐍𓏏", tr: "nb ỉrt-ḫt", pt: "Senhor dos Rituais ('Mestre das Oferendas')", tag: "Fontoura Cap. 5", tip: "Título real frequentíssimo antes dos cartuchos nos templos: destaca o faraó como oficiante supremo." },
+                { g: "𓎂𓋹𓇉𓄿𓆑𓎟", tr: "sꜣ ꜥnḫ ḥꜣ=f nb", pt: "Toda proteção e toda vida ao redor dele", tag: "Fontoura Cap. 8", tip: "A clássica Fórmula de Proteção gravada nas costas do faraó nas cenas de oferenda dos templos!" },
+                { g: "𓆓𓂧𓌃𓇋𓈖", tr: "ḏd mdw ỉn...", pt: "Palavras ditas por [Divindade]:", tag: "Fontoura Cap. 8", tip: "Abre todas as falas dos deuses nos templos — o pronome 'eu' costuma ficar implícito na própria imagem do deus." },
+                { g: "𓂞𓈖𓀀𓈖𓎡𓋹𓌀𓎟", tr: "dỉ.n(=ỉ) n=k ꜥnḫ wꜣs nb", pt: "Eu dei para ti toda vida e todo poder", tag: "Fontoura Cap. 8", tip: "Resposta clássica de Montu, Amon ou Sokar após receberem a oferenda do faraó (ex.: Capela Branca de Sesóstris I)." },
+                { g: "𓈞𓏏𓇓𓅨𓂋𓏏", tr: "ḥmt-nsw wrt", pt: "Grande Esposa Real (Rainha principal)", tag: "Painel de Nefertari", tip: "Título de Nefertari em sua tumba: 'Grande Esposa Real, Senhora das Duas Terras, Nefertari Merit-en-Mut'." },
+                { g: "𓈖𓂓𓈖", tr: "n kꜣ n", pt: "Para o Ka de...", tag: "Fontoura Cap. 7", tip: "Parte 5 da Fórmula de Oferenda nas estelas: direciona todo o banquete ritual para a força vital (Ka) do falecido." },
+                { g: "𓌨𓂋𓎛𓃀", tr: "ẖry-ḥbt", pt: "Sacerdote-Leitor ('o que carrega o rolo ritual')", tag: "Fontoura Cap. 7", tip: "Era o sacerdote letrado responsável por recitar os hinos e fórmulas sagradas nos templos e funerais." },
+                { g: "𓄟𓋴𓈖", tr: "ms n / ỉr n", pt: "Nascido de (mãe) / Gerado por (pai)", tag: "Fontoura Cap. 7", tip: "Nas estelas funerárias, ms n identifica a mãe do falecido e ỉr n identifica o pai — ouro puro para genealogia!" },
+                { g: "𓁹𓅱𓊪𓏏", tr: "ỉrp ỉr=f dỉ ꜥnḫ", pt: "Oferecer vinho, para que ele dê a vida", tag: "Deir el-Bahari (Tutmés III)", tip: "Legenda típica entre o rei e o deus nos templos: a ação ritual aparece no infinitivo (oferecer vinho, incenso ou pão branco)." }
+            ]
+        },
+        africakush: {
+            title: "Kemet, Núbia & Cuxe (Nei Lopes & Darnell)",
+            source: "Nei Lopes (2011) & John C. Darnell — Estela de Seti I em Kurkur",
+            cards: [
+                { g: "𓇿𓐮𓈉", tr: "Tꜣ-Sty", pt: "Ta-Seti — A Núbia ('A Terra do Arco')", tag: "Nei Lopes & Darnell", tip: "Nome egípcio da Núbia e do 1º Nomo do Sul, celebrando a lendária perícia dos arqueiros núbios." },
+                { g: "𓇿𓊹", tr: "Tꜣ-nṯr", pt: "Ta-Netjer ('A Terra do Sagrado')", tag: "Nei Lopes — Introdução", tip: "Nome reverente dado pelos egípcios às regiões sagradas a sudeste (Etiópia, Punt e terras do incenso)." },
+                { g: "𓎡𓄿𓈙𓈉", tr: "Kꜣš (Kš)", pt: "Reino de Cuxe (Querma, Napata e Meroe)", tag: "Nei Lopes — Verbete Cuxe", tip: "Grande civilização núbia que governou todo o vale do Nilo na 25ª Dinastia (Piye, Xabaca, Taharca e Tanutamon)." },
+                { g: "𓇳𓏠𓆄", tr: "Mn-Mꜣꜥt-Rꜥ (Seti I)", pt: "Menmaatre ('Eterna é a Justiça de Rá')", tag: "Darnell — Estela Kurkur", tip: "Prenome de Seti I gravado na Estela do Oásis de Kurkur (Ano 4, 3º mês de Peret, dia 20), diante do deus Khnum." },
+                { g: "𓌲𓈖𓁨𓏥", tr: "ỉkm n ḥḥw", pt: "Escudo para milhões", tag: "Estela de Seti I (Kurkur)", tip: "Epíteto militar poético de Seti I na fronteira núbia, seguido por sbty n ḥfnw ('muralha para centenas de milhares')." },
+                { g: "𓁝𓎟𓋀𓏏", tr: "Ḫnmw nb ỉmntt", pt: "Khnum, Senhor do Oeste (e das Cataratas)", tag: "Estela de Seti I (Kurkur)", tip: "Na estela de Kurkur, Seti I oferece dois potes nw a Khnum, guardião de Elefantina, Biggeh e das rotas do deserto." },
+                { g: "𓎡𓂧𓎡𓁐", tr: "Kdke (Candace)", pt: "Rainha-Mãe soberana de Meroe (Cuxe)", tag: "Nei Lopes — Candace", tip: "Do meroítico ktke/kdke: soberanas como Amanirenas, Amani-xaquete e Amanitare governaram Cuxe com poder civil e militar!" },
+                { g: "𓇋𓅓𓊵𓏏𓊪", tr: "Ỉmḥtp (Imhotep)", pt: "Imhotep ('Aquele que vem em paz')", tag: "Nei Lopes — Imhotep", tip: "Chanceler, arquiteto da Pirâmide de Degraus de Djoser (~2700 a.C.), médico e filósofo — deificado séculos depois!" },
+                { g: "𓋴𓃀𓄿𓇋𓏏", tr: "Sbꜣyt (Seboyet)", pt: "Ensinamentos / Filosofia sapiencial de Kemet", tag: "Nei Lopes — Amenemope", tip: "Gênero de sábios como Ptah-hotep, Kagemni e Amenemope; para Obenga, a raiz sbꜣ ('saber') ecoa na tradição filosófica antiga." },
+                { g: "𓊨𓏏𓆄", tr: "St-Mꜣꜥt (Deir el-Medina)", pt: "Vila dos artesãos e escribas do Vale dos Reis", tag: "Nei Lopes — Deir el-Medina", tip: "Enquanto a alfabetização geral no Egito era de 1–2%, em Deir el-Medina a maioria dos homens sabia ler e escrever!" },
+                { g: "𓈋𓃀𓂋𓎡", tr: "Ḏw-wꜥb (Djebel Barcal)", pt: "A Montanha Pura ('Olimpo dos Núbios')", tag: "Nei Lopes — Djebel Barcal", tip: "Santuário sagrado de Amon em Napata (próximo à 4ª Catarata), onde os reis de Cuxe eram legitimados e coroados." },
+                { g: "𓌃𓏞", tr: "Escrita Meroítica", pt: "Alfabeto próprio do Reino de Meroe (séc. III–II a.C.)", tag: "Nei Lopes — Meroítica", tip: "Inspirada nos hieróglifos egípcios, tinha formas hieroglífica e cursiva com valores alfabéticos e separador de palavras!" }
+            ]
+        },
         faulkner: {
             title: "Léxico de Faulkner (Egípcio Médio)",
             source: "Faulkner — A Concise Dictionary of Middle Egyptian",
@@ -332,7 +426,7 @@
 
     // ==================== 2. ESTADO INTERNO ====================
     let activeLevelId = "all";
-    let currentDeckKey = "faulkner";
+    let currentDeckKey = "gurgel";
     let deckCards = [];
     let cardIndex = 0;
     let cardFlipped = false;
@@ -712,12 +806,12 @@
                          style="background-color: var(--gold-soft); border: 2px solid var(--gold);">
                         <span class="text-2xl">✨</span>
                         <span class="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold"
-                              style="background-color: var(--lapis); color: #FFFFFF;">20</span>
+                              style="background-color: var(--lapis); color: #FFFFFF;">112</span>
                     </div>
                     <div class="flex-1 min-w-0">
                         <div class="text-[11px] font-extrabold uppercase tracking-wider text-gold">Revisão inteligente</div>
-                        <div class="text-base font-extrabold mt-0.5">20 verbetes para revisar hoje</div>
-                        <div class="text-xs text-muted mt-0.5">Fixe Faulkner e Papiro d'Orbiney no seu ritmo, sem perder vidas.</div>
+                        <div class="text-base font-extrabold mt-0.5">112 verbetes em 12 baralhos</div>
+                        <div class="text-xs text-muted mt-0.5">Gurgel Pereira, Cardoso, Oliveira, Fontoura, Nei Lopes, Darnell, Faulkner e d'Orbiney.</div>
                     </div>
                 </div>
                 <button id="homeReviewBtn" type="button" class="w-full py-3 rounded-full text-sm font-extrabold cursor-pointer shadow-sm"
@@ -755,7 +849,7 @@
         mainEl.insertBefore(sec, mainEl.firstChild);
 
         document.getElementById("homeContinueBtn").addEventListener("click", () => navigateTo("curso"));
-        document.getElementById("homeReviewBtn").addEventListener("click", () => navigateTo("praticar", { sub: "flashcards", deck: "faulkner" }));
+        document.getElementById("homeReviewBtn").addEventListener("click", () => navigateTo("praticar", { sub: "flashcards", deck: "gurgel" }));
         document.getElementById("homeExpStories").addEventListener("click", () => navigateTo("historias"));
         document.getElementById("homeExpOstracon").addEventListener("click", () => navigateTo("praticar", { sub: "ostracon" }));
         document.getElementById("homeExpCreate").addEventListener("click", () => navigateTo("criar"));
@@ -1085,10 +1179,10 @@
                         </div>
                     </div>
                     <p class="text-sm text-muted leading-relaxed">
-                        Flashcards livres com o dicionário de Faulkner, vocabulário do <em>Conto dos Dois Irmãos</em> e todos os níveis da trilha.
+                        Flashcards livres com 12 baralhos curados: Gurgel Pereira, Ciro F. Cardoso, Francis Oliveira, Antonio Fontoura, Nei Lopes, Darnell, Faulkner, Dois Irmãos e Níveis 1–5.
                     </p>
                     <div>
-                        <span class="inline-block px-3 py-1 rounded-full theme-subtle text-xs font-extrabold">20+ verbetes de Faulkner &amp; d'Orbiney</span>
+                        <span class="inline-block px-3 py-1 rounded-full theme-subtle text-xs font-extrabold">112 verbetes • 12 baralhos bibliográficos</span>
                     </div>
                     <button id="openFlashcardsBtn" type="button" class="w-full py-3 rounded-full text-sm font-extrabold text-white cursor-pointer shadow-sm"
                             style="background: linear-gradient(135deg, #7C3AED, #6D28D9);">
@@ -1211,7 +1305,7 @@
 
         document.getElementById("switchToPracticeBtn").addEventListener("click", () => setPracticeView("hub"));
         document.getElementById("switchToVocabBtn").addEventListener("click", () => setPracticeView("vocabulario"));
-        document.getElementById("openFlashcardsBtn").addEventListener("click", () => setPracticeView("flashcards", "faulkner"));
+        document.getElementById("openFlashcardsBtn").addEventListener("click", () => setPracticeView("flashcards", "gurgel"));
         document.getElementById("openOstraconBtn").addEventListener("click", () => {
             selectOstraconGlyph(Number(hubSel.value) || 0);
             setPracticeView("ostracon");
@@ -1307,7 +1401,7 @@
             else masteredKeys.add(id);
             renderFlashcard();
         });
-        loadDeck("faulkner");
+        loadDeck("gurgel");
     }
 
     function loadDeck(key) {
